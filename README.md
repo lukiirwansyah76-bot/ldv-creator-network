@@ -35,6 +35,18 @@ Do not advertise those functions as live until they are actually built, secured 
 
 No revenue or project volume is guaranteed. Validate demand with real client conversations before committing to paid infrastructure.
 
+## Website pages
+
+- `index.html` — bilingual home page and navigation.
+- `creators.html` — creator overview and participation roadmap.
+- `brands.html` — business campaign services and workflow.
+- `projects.html` — transparent project board status and listing standards.
+- `agency.html` — managed creator agency capabilities and commercial model.
+- `amazon.html` — Amazon program pathways and independence disclosures.
+- `faq.html` — launch and service FAQs.
+- `privacy.html` and `terms.html` — launch-stage legal information.
+- `assets/site.css` and `assets/site.js` — shared responsive design and bilingual interaction.
+
 ## Website
 
 Expected GitHub Pages URL (after Pages is enabled):
