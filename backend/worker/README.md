@@ -1,0 +1,28 @@
+# LDV Creator Network API — Worker scaffold
+
+This is a deliberately limited, read-only first API layer.
+
+## Implemented routes
+
+- `GET /api/health` — checks that the D1 binding can execute a trivial query.
+- `GET /api/public/projects` — returns only published, currently open project briefs and an allowlisted set of public fields.
+- `OPTIONS` — narrow CORS preflight for the canonical GitHub Pages origin.
+
+All other routes and all write methods are rejected. There is no registration, login, application submission, client intake, upload, invoice, payout, or admin API.
+
+## Local setup
+
+1. Create a separate Cloudflare Worker for LDV Creator Network.
+2. Configure a D1 binding named `DB` in the Worker settings.
+3. Set the Worker entry point to `backend/worker/worker.mjs`.
+4. Use a staging database first. Do not apply the schema to a production database until security and privacy gates are signed off.
+5. Run the tests with Node.js: `node --test backend/worker/worker.test.mjs`.
+
+Do not put API secrets, D1 credentials, or service tokens in static website files. D1 is accessible only through the server-side Worker binding.
+
+## Important limitations
+
+- This scaffold does not authenticate users because it exposes no private or write operations.
+- CORS is not authentication; future private routes must validate identity and authorize every record server-side.
+- Add rate limiting, abuse controls, monitoring, backups, and operational alerting before public production use.
+- Deploying this code is separate from GitHub Pages. No Worker, D1 database, route, or custom domain is created by committing these files.
