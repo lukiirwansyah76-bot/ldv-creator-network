@@ -1,0 +1,13 @@
+# TEMPLATE ONLY — staging environment. Not a production configuration.
+# Copy to wrangler.toml only after creating a dedicated staging D1 database
+# and replacing the placeholder with its real database ID.
+name = "ldv-creator-network-api-staging"
+main = "backend/worker/worker.mjs"
+compatibility_date = "2026-12-18"
+workers_dev = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "ldv-creator-network-staging"
+database_id = "REPLACE_WITH_STAGING_DATABASE_ID"
+migrations_dir = "backend/d1/migrations"
