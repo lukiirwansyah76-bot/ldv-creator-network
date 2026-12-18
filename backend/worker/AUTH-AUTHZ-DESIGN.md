@@ -154,3 +154,39 @@ This proposal is not implementation approval. Before private/write routes:
 - obtain explicit approval for staging migration and deployment.
 
 Until then, keep registration, login, applications, uploads, organization intake, agreements, invoices and payouts disabled.
+
+
+## 11. Managed identity provider evaluation — 18 December 2026
+
+This is a desk-research shortlist, not vendor approval, account creation, or implementation authorization. Public pricing and product features can change; re-check the vendor's current terms immediately before any production decision.
+
+| Candidate | Published entry tier reviewed | Strengths for this project | Trade-offs / items to verify |
+|---|---|---|---|
+| WorkOS AuthKit | Free up to 1 million monthly active users; additional 1 million listed at $2,500/month | Email verification enabled by default; email/password, social login, magic auth, passkeys, TOTP MFA, organizations, and RBAC; hosted sign-in UI | AuthKit access tokens do not include `aud` by default: validate `client_id` against the exact app. Hosted Required MFA does not apply to SSO users and tokens do not prove MFA completion per session. Custom domain is listed separately at $99/month. WorkOS states AuthKit data is hosted in AWS us-east-1 with backups in us-west-2. Review DPA, subprocessors, transfer safeguards, deletion/export workflow, and custom-domain costs. |
+| Auth0 | Free up to 25,000 MAU | Mature OIDC platform; social/passwordless/passkeys; organization support; documented user export | Pro MFA and organization RBAC appear in paid Essentials; verify exact B2C/B2B pricing, custom-domain conditions, and feature limits. |
+| Clerk | Hobby free up to 50,000 monthly retained users per app | Prebuilt sign-up/sign-in/profile UI, custom domain, edge-compatible backend verification options | MFA is listed under Pro ($20/month billed annually); MRU is not the same metric as MAU. Verify data region, export/deletion and organization/role feature fit. |
+| Firebase Authentication / Identity Platform | Base Firebase Auth has a separate free offering; Identity Platform changes quotas and billing | Mature web/mobile SDKs and broad social-provider support | Identity Platform adds billing/usage rules; MFA, audit logging and multi-tenancy are tied to the upgraded product. Review exact provider-specific limits and operational coupling to Google Cloud. |
+
+### Preliminary recommendation
+
+Keep WorkOS AuthKit as the leading candidate for a controlled technical evaluation, not as a selected provider. Its organization-first model and listed free active-user allowance fit the planned creator/brand marketplace and possible enterprise customers. Before approval, run a proof-of-concept against the actual Cloudflare Worker runtime and verify authorization-code + PKCE flow, secure cookie/session handling, token validation, logout/revocation behavior, JWKS rotation, webhook signature verification, and failure handling.
+
+Important WorkOS token rules for the proof-of-concept:
+- Discover the environment's OIDC configuration and use its exact expected issuer/JWKS URI; do not infer issuer from an unverified token.
+- Validate signature, explicit algorithm, issuer, expiry and not-before; because the default AuthKit access token has no `aud`, compare `client_id` with the expected application ID (or add and validate a deliberately configured audience claim).
+- Treat organization/role claims as an authentication context only. Resolve current internal user, active membership, tenant ownership and permission from Creator Network's own database for each protected operation.
+- Do not claim that a token proves MFA for an individual session. Required MFA guarantees apply to supported non-SSO sign-in flows; SSO requires separate policy assurance. Sensitive payout operations need a backend-recorded, session-bound step-up verification and dual-control workflow.
+
+### Data protection and exit requirements
+
+WorkOS states that AuthKit stores user records, sessions (including IP address and user agent), and TOTP factors; it reports US hosting (AWS us-east-1) and backups in us-west-2. It describes GDPR/CCPA compliance, SOC 2 Type II, a DPA and international-transfer safeguards. Before selecting it, obtain and review the current DPA, subprocessors, retention schedule, deletion/backup expiry terms, export procedure, support-access controls and applicable transfer mechanism. Data residency in the United States must be reflected accurately in the privacy assessment and user-facing notices where required.
+
+### Decision status
+
+- [x] Public vendor comparison completed.
+- [x] Preliminary candidate identified: WorkOS AuthKit.
+- [ ] Provider formally selected and approved by LDV.
+- [ ] DPA, privacy, data-transfer and deletion terms reviewed.
+- [ ] Cost/limits rechecked and any custom-domain requirement priced.
+- [ ] Cloudflare Worker proof-of-concept completed and security-reviewed.
+- [ ] Production account/environment created only after explicit approval.
