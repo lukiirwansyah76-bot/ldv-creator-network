@@ -36,3 +36,10 @@ python backend/d1/schema_tests.py
 ```
 
 GitHub Actions runs the same checks when the D1 migration or schema test files change. These tests do not connect to Cloudflare D1 and do not authorize a live migration or deployment.
+
+
+## WorkOS AuthKit proof-of-concept
+
+See [WORKOS-WORKER-POC.md](./WORKOS-WORKER-POC.md) for a planning-only integration and negative-test plan. It does not add routes or credentials. The GitHub Pages and default Workers hosts are cross-site, so browser cookie behavior must be resolved and tested before any login route is enabled.
+
+No WorkOS account or application has been created. No authentication code, secret, D1 migration, or Worker deployment is authorized by this plan.
