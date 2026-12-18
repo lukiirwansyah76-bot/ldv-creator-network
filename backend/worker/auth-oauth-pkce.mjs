@@ -74,6 +74,7 @@ export async function buildAuthorizationRequest({
   validateVerifier(codeVerifier);
   const endpoint = validateHttpsUrl(authorizationEndpoint, "authorization_endpoint", allowedAuthorizationHosts);
   const callback = validateHttpsUrl(redirectUri, "redirect_uri", allowedRedirectHosts);
+  if (endpoint.search || endpoint.hash) throw new TypeError("invalid_authorization_endpoint");
   if (callback.search || callback.hash) throw new TypeError("invalid_redirect_uri");
   if (!cryptoImpl?.subtle) throw new TypeError("web_crypto_required");
   const digest = await cryptoImpl.subtle.digest("SHA-256", new TextEncoder().encode(codeVerifier));
