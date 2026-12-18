@@ -44,7 +44,7 @@ export class D1OAuthTransactionStore {
     const iv = this.#crypto.getRandomValues(new Uint8Array(12));
     const key = await this.#keys.get(this.#activeKeyId);
     const plaintext = new TextEncoder().encode(JSON.stringify(record));
-    const ciphertext = await this.#crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, plaintext);
+    const ciphertext = await this.#crypto.subtle.encrypt({ name: "AES-GCM", iv, additionalData: new TextEncoder().encode(this.#activeKeyId) }, key, plaintext);
     return { keyId: this.#activeKeyId, iv: encodeBase64(iv), ciphertext: encodeBase64(new Uint8Array(ciphertext)) };
   }
   async #decrypt(row) {
@@ -56,7 +56,7 @@ export class D1OAuthTransactionStore {
       ciphertext = Uint8Array.from(atob(row.ciphertext), char => char.charCodeAt(0));
     } catch { throw new Error("oauth_transaction_ciphertext_invalid"); }
     if (iv.length !== 12 || ciphertext.length < 17 || ciphertext.length > 16384) throw new Error("oauth_transaction_ciphertext_invalid");
-    const plaintext = await this.#crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, ciphertext);
+    const plaintext = await this.#crypto.subtle.decrypt({ name: "AES-GCM", iv, additionalData: new TextEncoder().encode(row.key_id) }, key, ciphertext);
     const record = JSON.parse(new TextDecoder().decode(plaintext));
     if (!record || typeof record !== "object" || Array.isArray(record)) throw new Error("oauth_transaction_payload_invalid");
     return record;
