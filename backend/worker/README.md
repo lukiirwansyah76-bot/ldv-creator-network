@@ -43,3 +43,18 @@ GitHub Actions runs the same checks when the D1 migration or schema test files c
 See [WORKOS-WORKER-POC.md](./WORKOS-WORKER-POC.md) for a planning-only integration and negative-test plan. It does not add routes or credentials. The GitHub Pages and default Workers hosts are cross-site, so browser cookie behavior must be resolved and tested before any login route is enabled.
 
 No WorkOS account or application has been created. No authentication code, secret, D1 migration, or Worker deployment is authorized by this plan.
+
+
+## Synthetic AuthKit token verification tests
+
+The isolated `auth-token-verify.mjs` module verifies an AuthKit-style session JWT against a caller-supplied, already trusted JWKS document. It does not fetch provider metadata, perform login, create sessions, or authorize roles. Tests generate an ephemeral RSA key pair in memory and use no real WorkOS account or secrets.
+
+Run both suites with:
+
+```sh
+node --test backend/worker/worker.test.mjs backend/worker/auth-token-verify.test.mjs
+```
+
+The verifier intentionally checks the exact issuer and application `client_id`, requires `sub` and `sid`, validates RS256 signature and time claims, and rejects an `aud` claim unless the caller explicitly configures the expected audience. It returns claims only; authorization must still load current internal memberships and tenant ownership from Creator Network's database.
+
+This is an isolated test component, not wired into the Worker routes and not production-ready. Provider discovery/JWKS fetching, key rotation cache, token revocation, browser sessions, PKCE, CSRF, cookie topology and rate limiting remain unimplemented.
