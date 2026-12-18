@@ -1,0 +1,43 @@
+# LDV Creator Network
+
+> Create boldly. Connect globally. Grow together.
+
+LDV Creator Network is a global creator-network initiative and planned creator marketplace and managed creator agency under LUKI DIGITAL VISION (LDV).
+
+## About
+
+The initiative is being developed to connect creators worldwide with businesses through two planned operating models:
+- A creator marketplace where creators may discover project briefs and apply for suitable paid assignments once the service launches.
+- A managed creator agency intended to assemble and coordinate creator teams for brand campaigns, content production and marketing projects.
+
+The network welcomes creators at different experience levels, including beginners and experienced professionals, across content formats and niches.
+
+## Current status
+
+This website is currently an informational launch-stage website. Public creator applications, client campaign submissions, accounts, profiles, a project marketplace, payments, escrow, commissions, payouts and backend waitlists are not currently available. Do not describe these functions as active.
+
+No work, project selection, views, sales or income is guaranteed. Future assignments will require confirmed availability and separate written agreements.
+
+## Global commerce direction
+
+LDV Creator Network intends to explore legitimate opportunities with global commerce platforms and brands, including potential Amazon-related creator and affiliate programs. These are future exploration areas only. LDV Creator Network is independent and does not claim affiliation with, endorsement by, or an official partnership with Amazon or any other platform. Participation in third-party programs depends on each provider's eligibility rules, regional availability and approval.
+
+## Main website pages
+
+- [Home](https://lukiirwansyah76-bot.github.io/ldv-creator-network/) — overview, business model, creator and brand information, and launch status.
+- [Creators](https://lukiirwansyah76-bot.github.io/ldv-creator-network/creators.html) — creator-focused information and participation roadmap.
+- [Brands](https://lukiirwansyah76-bot.github.io/ldv-creator-network/brands.html) — information for businesses interested in creator campaigns.
+- [Projects](https://lukiirwansyah76-bot.github.io/ldv-creator-network/projects.html) — planned project-board information and listing standards.
+- [Agency](https://lukiirwansyah76-bot.github.io/ldv-creator-network/agency.html) — managed creator-agency model and capabilities.
+- [Amazon](https://lukiirwansyah76-bot.github.io/ldv-creator-network/amazon.html) — potential Amazon program pathways and independence disclosures.
+- [FAQ](https://lukiirwansyah76-bot.github.io/ldv-creator-network/faq.html) — frequently asked questions about the launch-stage network.
+- [Privacy Notice](https://lukiirwansyah76-bot.github.io/ldv-creator-network/privacy.html) — current privacy information.
+- [Terms](https://lukiirwansyah76-bot.github.io/ldv-creator-network/terms.html) — website terms and future project principles.
+
+## Ownership
+
+LDV Creator Network is a business unit under LUKI DIGITAL VISION (LDV).
+
+## Languages
+
+The website provides information in English and Indonesian.
