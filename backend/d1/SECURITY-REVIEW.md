@@ -13,9 +13,9 @@ Review mode: static review plus automated schema tests against temporary in-memo
 
 ## Findings — resolve before enabling private or write operations
 
-### High: organization-level authorization is not implemented
+### High: organization-level authorization is not implemented (design drafted; implementation pending)
 
-The schema records organization membership and roles, but the Worker does not authenticate a caller or enforce membership against each requested record. CORS does not provide authentication. Keep private routes and all write operations disabled until identity verification and server-side authorization tests exist for every role and organization boundary.
+The schema records organization membership and roles, but the Worker does not authenticate a caller or enforce membership against each requested record. CORS does not provide authentication. A role/scope and OIDC design proposal now exists in `backend/worker/AUTH-AUTHZ-DESIGN.md`; no provider has been selected and no auth code or private/write route has been implemented. Keep private routes and all write operations disabled until identity verification and server-side authorization tests exist for every role and organization boundary.
 
 ### Partially resolved: payout and invoice consistency
 
@@ -57,6 +57,10 @@ Items to improve before public launch:
 - Consider stricter pagination parsing (reject non-canonical numeric forms rather than silently coercing).
 - Add operational monitoring, rate limiting/abuse controls, backup and restore testing before production.
 - Ensure public project content is moderated and contains no private/client data before publication.
+
+## Authentication and authorization design
+
+A design-only proposal is recorded in `backend/worker/AUTH-AUTHZ-DESIGN.md`. It defines the proposed visitor, creator, brand, campaign manager, reviewer, finance operator, and platform administrator scopes; tenant-isolation rules; identity/session validation requirements; route policy; negative test requirements; and decisions still requiring approval. It does not select an identity provider or implement authentication/authorization.
 
 ## Automated schema tests
 
