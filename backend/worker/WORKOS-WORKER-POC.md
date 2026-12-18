@@ -125,3 +125,14 @@ Tests use only an injected fake fetcher and synthetic JWK payloads. They cover f
 The suite is wired into GitHub Actions alongside the Worker API and synthetic JWT verifier tests. It is not connected to the JWT verifier or any Worker route. No provider discovery request, WorkOS account, credential, D1 migration or deployment is involved.
 
 Before any live integration, the configured JWKS URL must come from a separately validated, pinned OIDC discovery document for the approved issuer/client. Discovery itself, redirect/DNS/network policy, operational refresh behavior and production key-rotation assumptions remain open review items.
+
+
+## 10. Synthetic OIDC metadata and end-to-end verifier composition tests
+
+Two more isolated modules and their test suites now cover the composition boundary:
+- `auth-oidc-metadata.mjs` checks that discovery metadata contains the exact issuer pinned in configuration and that `jwks_uri` is HTTPS on an explicitly allowed host. It rejects mismatched issuers, untrusted hosts, HTTP, credentials, query strings and fragments. It performs no discovery network request.
+- `auth-token-verify-with-jwks.mjs` extracts only a bounded `kid` from the unverified JWT header, obtains that key from the injected resolver, then delegates cryptographic signature and claims checks to the existing verifier. JWT data cannot select an issuer or JWKS URL.
+- Tests use synthetic discovery metadata, an ephemeral RSA key pair and a fake resolver. They verify valid composition, unknown key rejection, unsupported algorithm rejection, issuer/client/expiry enforcement and missing configuration.
+- Both suites are wired into GitHub Actions with the existing Worker, token-verifier and JWKS-cache suites.
+
+This is still synthetic integration testing, not a live WorkOS connection. Discovery HTTP fetching, issuer/client approval, routes, sessions, role/tenant authorization, D1 migrations and deployment remain out of scope.
