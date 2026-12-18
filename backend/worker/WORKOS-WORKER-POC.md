@@ -196,7 +196,7 @@ The adapter includes deleteExpired(now, limit) with a strict maximum of 1,000 ro
 
 ### 16. Encryption-key lifecycle — unresolved operational gate
 
-The current adapter accepts one AES-256-GCM key and does not implement key IDs or dual-key decryption. Therefore key rotation must not be improvised while live transactions may exist.
+The adapter now stores a non-secret key ID beside each AES-256-GCM ciphertext. Worker configuration uses `OAUTH_TRANSACTION_ENCRYPTION_KEYS` (JSON object mapping key IDs to base64 32-byte keys) and `OAUTH_TRANSACTION_ACTIVE_KEY_ID` (the key ID used for new writes). A bounded ring of up to five keys is accepted; the active ID must exist. Decryption selects only the key ID stored with the row and fails closed if it is missing from the configured ring. New writes always use the active key.
 
 Before any live use, document and rehearse a controlled rotation procedure:
 1. Stop issuing new OAuth transactions.
@@ -205,4 +205,4 @@ Before any live use, document and rehearse a controlled rotation procedure:
 4. Replace the Worker secret through the approved secret-management process.
 5. Resume transaction creation and verify a synthetic transaction round trip.
 
-If the table cannot be proven empty, do not replace the key: first design and test versioned ciphertext/key IDs with dual-key decrypt and a re-encryption migration. The encryption key must never be committed, logged, returned to clients, or reused by another LDV unit. No key or secret has been created or rotated as part of this work.
+If old rows still exist, retain their old key in the ring while switching the active ID. Remove a retired key only after privileged verification that no rows reference its ID, or after separately reviewed re-encryption. The key ring must never be committed, logged, returned to clients, or reused by another LDV unit. Local tests use ephemeral synthetic keys only. No key or secret has been created or rotated as part of this work. No key or secret has been created or rotated as part of this work.
