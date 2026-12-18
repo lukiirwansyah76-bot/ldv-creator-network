@@ -1,4 +1,4 @@
-name: Worker API and controlled OIDC discovery tests
+name: Worker API, OIDC discovery and OAuth PKCE tests
 
 on:
   push:
