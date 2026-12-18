@@ -26,3 +26,13 @@ Do not put API secrets, D1 credentials, or service tokens in static website file
 - CORS is not authentication; future private routes must validate identity and authorize every record server-side.
 - Add rate limiting, abuse controls, monitoring, backups, and operational alerting before public production use.
 - Deploying this code is separate from GitHub Pages. No Worker, D1 database, route, or custom domain is created by committing these files.
+
+## Database schema checks
+
+Run the initial D1-compatible schema against a temporary in-memory SQLite database and verify relational constraints:
+
+```sh
+python backend/d1/schema_tests.py
+```
+
+GitHub Actions runs the same checks when the D1 migration or schema test files change. These tests do not connect to Cloudflare D1 and do not authorize a live migration or deployment.
