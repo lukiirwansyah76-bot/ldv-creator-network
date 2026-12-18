@@ -98,3 +98,14 @@ No public login route until:
 - separate staging D1 migration and Worker deployment receive explicit approval.
 
 No production account, billing, custom-domain purchase, D1 migration, Worker deployment, public signup, application, upload, invoice or payout is authorized by this document.
+
+
+## 8. Synthetic JWT verifier implemented (isolated)
+
+An isolated Web Crypto verifier and Node test suite now exist:
+- `auth-token-verify.mjs` verifies RS256 signature against an explicitly supplied trusted JWKS, exact issuer, exact `client_id`, subject/session identifiers, expiry, optional not-before/issued-at, and optional configured audience.
+- `auth-token-verify.test.mjs` generates an ephemeral RSA key pair locally and tests valid tokens, tampering, unknown key IDs, wrong issuer/client, expiry, future not-before, missing claims, unsupported algorithm, malformed/oversized input, audience handling and incomplete configuration.
+- The verifier does not fetch remote metadata/JWKS, create sessions, authorize roles, or register routes. Embedded role/organization claims are not permission grants.
+- This test does not use a real WorkOS account, credentials, network calls, Cloudflare D1 or a deployed Worker.
+
+The test suite is wired into GitHub Actions. Passing these tests is only unit-level evidence; it does not certify the full WorkOS integration or production security.
