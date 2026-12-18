@@ -1,0 +1,11 @@
+# Local-only integration harness. Do not deploy; exposes test-only operations.
+name = "ldv-creator-network-d1-adapter-test"
+main = "backend/worker/auth-d1-transaction-store.integration-worker.mjs"
+compatibility_date = "2026-12-18"
+workers_dev = false
+preview_urls = false
+
+[[d1_databases]]
+binding = "DB"
+database_name = "ldv-creator-network-staging"
+database_id = "8f574491-e467-43c0-8d26-c0ec0f4e9037"
