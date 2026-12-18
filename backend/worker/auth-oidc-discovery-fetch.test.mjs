@@ -79,9 +79,9 @@ test("rejects malformed JSON and oversized metadata documents", async () => {
 
 test("rejects issuer mismatch and untrusted JWKS host from fetched document", async () => {
   await assert.rejects(() => fetchAndValidateOidcMetadata(config(async () =>
-    response({ ...metadata, issuer: "https://attacker.example" })), /issuer_or_jwks/);
+    response({ ...metadata, issuer: "https://attacker.example" }))), /issuer_or_jwks/);
   await assert.rejects(() => fetchAndValidateOidcMetadata(config(async () =>
-    response({ ...metadata, jwks_uri: "https://evil.example/jwks" })), /untrusted_oidc_jwks_uri/);
+    response({ ...metadata, jwks_uri: "https://evil.example/jwks" }))), /untrusted_oidc_jwks_uri/);
 });
 
 test("fails closed on network and timeout errors", async () => {
