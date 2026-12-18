@@ -1,0 +1,29 @@
+name: D1 schema integrity tests
+
+on:
+  push:
+    paths:
+      - "backend/d1/migrations/**"
+      - "backend/d1/schema_tests.py"
+      - ".github/workflows/d1-schema-tests.yml"
+  pull_request:
+    paths:
+      - "backend/d1/migrations/**"
+      - "backend/d1/schema_tests.py"
+      - ".github/workflows/d1-schema-tests.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  schema-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Apply schema to temporary SQLite database and test constraints
+        run: python backend/d1/schema_tests.py
