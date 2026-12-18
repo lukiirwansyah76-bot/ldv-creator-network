@@ -18,6 +18,8 @@ This checklist is a release gate, not a statement that the items are already imp
 - [ ] Formally select and approve a managed OIDC identity provider after DPA/data-region, deletion/export, pricing, and Cloudflare Worker proof-of-concept review.
 - [ ] Choose a dedicated, isolated backend for Creator Network.
 - [ ] Confirm exact free-tier limits, data region, export, backup, and deletion options before selection (WorkOS preliminary research notes US hosting).
+- [x] Draft WorkOS × Cloudflare Worker proof-of-concept flow and negative-test plan (documentation only; no account, code, route or secret).
+- [ ] Prove same-site/session-cookie architecture across GitHub Pages and Worker hosts before browser login.
 - [ ] Configure authentication, email verification, MFA for privileged roles, and session revocation.
 - [ ] Implement server-side role membership, invitation lifecycle, tenant-scoped authorization, and audited break-glass support access.
 - [ ] Test every route as visitor, creator, brand, reviewer, finance, and administrator.
