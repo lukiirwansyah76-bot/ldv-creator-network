@@ -16,7 +16,7 @@ All other routes and all write methods are rejected. There is no registration, l
 2. Configure a D1 binding named `DB` in the Worker settings.
 3. Set the Worker entry point to `backend/worker/worker.mjs`.
 4. Use a staging database first. Do not apply the schema to a production database until security and privacy gates are signed off.
-5. Run the tests with Node.js: `node --test backend/worker/worker.test.mjs`.
+5. Run the tests with Node.js: `node --test backend/worker/worker.test.mjs backend/worker/auth-token-verify.test.mjs backend/worker/auth-jwks-cache.test.mjs`.
 
 Do not put API secrets, D1 credentials, or service tokens in static website files. D1 is accessible only through the server-side Worker binding.
 
@@ -58,3 +58,16 @@ node --test backend/worker/worker.test.mjs backend/worker/auth-token-verify.test
 The verifier intentionally checks the exact issuer and application `client_id`, requires `sub` and `sid`, validates RS256 signature and time claims, and rejects an `aud` claim unless the caller explicitly configures the expected audience. It returns claims only; authorization must still load current internal memberships and tenant ownership from Creator Network's database.
 
 This is an isolated test component, not wired into the Worker routes and not production-ready. Provider discovery/JWKS fetching, key rotation cache, token revocation, browser sessions, PKCE, CSRF, cookie topology and rate limiting remain unimplemented.
+
+
+## Isolated JWKS resolver/cache tests
+
+`auth-jwks-cache.mjs` resolves signing keys only from a preconfigured HTTPS JWKS URL whose hostname is explicitly allowlisted by the caller. It does not read URLs from JWT headers/claims or request data. The resolver enforces response size/content-type/status limits, rejects redirects and unsupported/private/duplicate keys, caches keys for a bounded TTL, refreshes on expiry and immediately for an unknown key ID, and fails closed when no valid key can be resolved. It never uses expired stale keys after a failed refresh.
+
+Tests use a fake fetcher and synthetic JWK documents; they do not call WorkOS or any network endpoint. CI now runs the Worker API, synthetic JWT verifier and JWKS cache suites together:
+
+```sh
+node --test backend/worker/worker.test.mjs backend/worker/auth-token-verify.test.mjs backend/worker/auth-jwks-cache.test.mjs
+```
+
+This remains a utility-level test only. The JWKS resolver is not wired into the token verifier or Worker routes. Trusted OIDC discovery, issuer/JWKS metadata pinning, production fetch behavior, key-rotation policy, login, sessions and authorization remain unimplemented.
