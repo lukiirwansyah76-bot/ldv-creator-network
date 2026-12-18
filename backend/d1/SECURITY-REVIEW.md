@@ -97,3 +97,5 @@ This document records static findings only; it does not certify the system as se
 - The adapter accepts 1–5 keys and an active key ID. New writes use the active key; reads use the row's stored ID. Missing/retired IDs fail closed.
 - Rotation: add the new key, switch active ID, retain old keys while rows reference them, and remove an old key only after privileged verification that no rows reference it or after separately reviewed re-encryption.
 - Migration 0002 remains a draft. Tests use ephemeral synthetic keys only. No Cloudflare secret, remote migration, or deployment was performed.
+
+- Rotation tests cover old-key reads during active-key switch, new writes under the active key, unknown key IDs, malformed rings, and key-ring size bounds.
