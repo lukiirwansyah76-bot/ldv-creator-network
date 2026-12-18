@@ -71,3 +71,20 @@ node --test backend/worker/worker.test.mjs backend/worker/auth-token-verify.test
 ```
 
 This remains a utility-level test only. The JWKS resolver is not wired into the token verifier or Worker routes. Trusted OIDC discovery, issuer/JWKS metadata pinning, production fetch behavior, key-rotation policy, login, sessions and authorization remain unimplemented.
+
+
+## Integrated synthetic OIDC/JWKS verification
+
+Two additional isolated modules now cover the boundary between pinned OIDC discovery metadata, the JWKS cache and AuthKit JWT verification:
+
+- `auth-oidc-metadata.mjs` validates a discovery document's issuer against an exact configured issuer and accepts its `jwks_uri` only over HTTPS on an explicit hostname allowlist. It does not fetch discovery metadata itself.
+- `auth-token-verify-with-jwks.mjs` reads only the JWT header's bounded `kid`, asks the injected resolver for that key, and delegates signature and claim validation to the existing verifier. The token cannot choose the JWKS URL or issuer.
+- Tests use synthetic metadata, ephemeral RSA keys and a fake resolver. No WorkOS network calls or credentials are used.
+
+Run all suites:
+
+```sh
+node --test backend/worker/worker.test.mjs backend/worker/auth-token-verify.test.mjs backend/worker/auth-jwks-cache.test.mjs backend/worker/auth-oidc-metadata.test.mjs backend/worker/auth-token-verify-with-jwks.test.mjs
+```
+
+These utilities are not wired into Worker routes. Live discovery fetching, trusted provider approval, domain/cookie architecture, sessions, authorization, D1 changes and deployment remain unimplemented.
