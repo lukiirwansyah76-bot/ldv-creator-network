@@ -76,6 +76,22 @@ export class D1OAuthTransactionStore {
     return row !== null;
   }
 
+  /**
+   * Bounded maintenance operation. Invoke from a separately authorized
+   * scheduled Worker/maintenance job; never from a public request parameter.
+   * Returns the number of expired rows removed.
+   */
+  async deleteExpired(now = Date.now(), limit = 100) {
+    if (!Number.isSafeInteger(now) || now < 0 ||
+        !Number.isInteger(limit) || limit < 1 || limit > 1000) {
+      throw new TypeError("invalid_oauth_cleanup_bounds");
+    }
+    const result = await this.#db.prepare(
+      "DELETE FROM oauth_transactions WHERE state_hash IN (SELECT state_hash FROM oauth_transactions WHERE expires_at <= ? ORDER BY expires_at LIMIT ?) RETURNING state_hash"
+    ).bind(now, limit).all();
+    return result?.results?.length ?? 0;
+  }
+
   async consumeOnce(stateHash) {
     if (typeof stateHash !== "string" || !/^[a-f0-9]{64}$/.test(stateHash)) {
       throw new TypeError("invalid_oauth_state_hash");
