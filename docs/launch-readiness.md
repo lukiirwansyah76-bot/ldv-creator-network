@@ -14,9 +14,10 @@ This checklist is a release gate, not a statement that the items are already imp
 
 ## Backend and identity
 - [x] Draft authentication and authorization architecture and role/scope matrix (design only; provider and implementation remain pending).
-- [ ] Select and approve a managed OIDC identity provider and document token/session validation.
+- [x] Compare managed OIDC providers; WorkOS AuthKit is the preliminary candidate only (not selected or approved).
+- [ ] Formally select and approve a managed OIDC identity provider after DPA/data-region, deletion/export, pricing, and Cloudflare Worker proof-of-concept review.
 - [ ] Choose a dedicated, isolated backend for Creator Network.
-- [ ] Confirm free-tier limits, data region, export, backup, and deletion options before selection.
+- [ ] Confirm exact free-tier limits, data region, export, backup, and deletion options before selection (WorkOS preliminary research notes US hosting).
 - [ ] Configure authentication, email verification, MFA for privileged roles, and session revocation.
 - [ ] Implement server-side role membership, invitation lifecycle, tenant-scoped authorization, and audited break-glass support access.
 - [ ] Test every route as visitor, creator, brand, reviewer, finance, and administrator.
