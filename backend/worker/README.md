@@ -52,7 +52,7 @@ The isolated `auth-token-verify.mjs` module verifies an AuthKit-style session JW
 Run both suites with:
 
 ```sh
-node --test backend/worker/worker.test.mjs backend/worker/auth-token-verify.test.mjs
+node --test backend/worker/worker.test.mjs backend/worker/auth-token-verify.test.mjs backend/worker/auth-jwks-cache.test.mjs backend/worker/auth-oidc-metadata.test.mjs backend/worker/auth-token-verify-with-jwks.test.mjs backend/worker/auth-oidc-discovery-fetch.test.mjs backend/worker/auth-oauth-pkce.test.mjs
 ```
 
 The verifier intentionally checks the exact issuer and application `client_id`, requires `sub` and `sid`, validates RS256 signature and time claims, and rejects an `aud` claim unless the caller explicitly configures the expected audience. It returns claims only; authorization must still load current internal memberships and tenant ownership from Creator Network's database.
@@ -67,7 +67,7 @@ This is an isolated test component, not wired into the Worker routes and not pro
 Tests use a fake fetcher and synthetic JWK documents; they do not call WorkOS or any network endpoint. CI now runs the Worker API, synthetic JWT verifier and JWKS cache suites together:
 
 ```sh
-node --test backend/worker/worker.test.mjs backend/worker/auth-token-verify.test.mjs backend/worker/auth-jwks-cache.test.mjs
+node --test backend/worker/worker.test.mjs backend/worker/auth-token-verify.test.mjs backend/worker/auth-jwks-cache.test.mjs backend/worker/auth-oidc-metadata.test.mjs backend/worker/auth-token-verify-with-jwks.test.mjs backend/worker/auth-oidc-discovery-fetch.test.mjs backend/worker/auth-oauth-pkce.test.mjs
 ```
 
 This remains a utility-level test only. The JWKS resolver is not wired into the token verifier or Worker routes. Trusted OIDC discovery, issuer/JWKS metadata pinning, production fetch behavior, key-rotation policy, login, sessions and authorization remain unimplemented.
@@ -84,7 +84,7 @@ Two additional isolated modules now cover the boundary between pinned OIDC disco
 Run all suites:
 
 ```sh
-node --test backend/worker/worker.test.mjs backend/worker/auth-token-verify.test.mjs backend/worker/auth-jwks-cache.test.mjs backend/worker/auth-oidc-metadata.test.mjs backend/worker/auth-token-verify-with-jwks.test.mjs
+node --test backend/worker/worker.test.mjs backend/worker/auth-token-verify.test.mjs backend/worker/auth-jwks-cache.test.mjs backend/worker/auth-oidc-metadata.test.mjs backend/worker/auth-token-verify-with-jwks.test.mjs backend/worker/auth-oidc-discovery-fetch.test.mjs backend/worker/auth-oauth-pkce.test.mjs
 ```
 
 These utilities are not wired into Worker routes. Live discovery fetching, trusted provider approval, domain/cookie architecture, sessions, authorization, D1 changes and deployment remain unimplemented.
