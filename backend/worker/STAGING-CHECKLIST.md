@@ -1,10 +1,10 @@
 # Cloudflare staging deployment checklist
 
-Status: preparation only. No Cloudflare account, Worker, D1 database, route, or custom domain has been created or modified.
+Status: staging preparation only. The dedicated `ldv-creator-network-staging` D1 database exists and is empty; the staging Worker has not been deployed, no migration has been applied, and no route or custom domain has been configured.
 
 ## Required separation
 
-- Create a dedicated D1 database named `ldv-creator-network-staging`.
+- Use only the already-created dedicated D1 database named `ldv-creator-network-staging`.
 - Do not reuse LDV Finance, WEB3 VISION, or any other LDV database.
 - Keep the Worker name `ldv-creator-network-api-staging`.
 - Do not configure a production route or custom domain during the first test.
@@ -12,16 +12,16 @@ Status: preparation only. No Cloudflare account, Worker, D1 database, route, or 
 
 ## Before a first deployment
 
-1. Review the migration and approve the data model.
-2. Create the staging D1 database in Cloudflare Dashboard.
-3. Copy `wrangler.example.toml` to `wrangler.toml` locally.
-4. Replace the placeholder database ID with the staging database ID only.
+1. Review `backend/d1/SECURITY-REVIEW.md` and the corrected migration.
+2. Confirm the `D1 schema integrity tests` GitHub Actions run passes; note that it uses temporary SQLite, not the live D1 database.
+3. Confirm the Cloudflare dashboard still shows the dedicated staging D1 database as empty before first migration.
+4. Use the committed `wrangler.toml` on the staging branch; verify it contains only the staging database ID.
 5. Install Wrangler locally and authenticate using the Cloudflare CLI on the owner's device.
 6. Run `npx wrangler whoami` and confirm the intended Cloudflare account.
 7. Run `npx wrangler deploy --dry-run` to inspect the bundle.
 8. Review the dry-run output and Worker bindings before any live deploy.
 
-## First deployment and verification — only after explicit approval
+## First migration, deployment and verification — only after explicit approval
 
 - Deploy only the staging Worker.
 - Apply the initial migration to staging only, after schema review.
