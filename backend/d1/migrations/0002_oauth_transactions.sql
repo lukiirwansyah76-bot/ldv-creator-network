@@ -6,6 +6,7 @@
 CREATE TABLE IF NOT EXISTS oauth_transactions (
   state_hash TEXT PRIMARY KEY NOT NULL
     CHECK (length(state_hash) = 64),
+  key_id TEXT NOT NULL CHECK (length(key_id) BETWEEN 1 AND 32),
   iv TEXT NOT NULL,
   ciphertext TEXT NOT NULL,
   created_at INTEGER NOT NULL,
