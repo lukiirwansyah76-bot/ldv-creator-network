@@ -1,4 +1,4 @@
-name: Worker API tests
+name: Worker API tests (including isolated auth utilities)
 
 on:
   push:
