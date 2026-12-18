@@ -12,7 +12,7 @@ async function waitForServer(child) {
   while (Date.now() < deadline) {
     if (child.exitCode !== null) throw new Error("wrangler_exited_" + child.exitCode);
     try {
-      const response = await fetch(baseUrl, { method: "POST", body: "{}" });
+      const response = await fetch(baseUrl, { method: "GET" });
       if (response.status === 405) return;
     } catch {}
     await new Promise(resolve => setTimeout(resolve, 300));
