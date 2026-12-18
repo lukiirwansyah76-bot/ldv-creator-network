@@ -145,3 +145,10 @@ Added `auth-oidc-discovery-fetch.mjs` with an injected fetcher. The discovery en
 The synthetic tests cover fixed URL use, URL allowlisting, redirects, non-200 responses, content type, malformed/oversized JSON, issuer and JWKS host mismatch, simulated network outage/timeout, missing configuration and response-field allowlisting. CI includes this suite.
 
 No actual WorkOS endpoint is contacted. No provider-specific discovery URL is approved, and this fetcher is not wired into the Worker or token-verification flow. Before live use, review the exact issuer/discovery URL from provider documentation and validate production DNS/egress/redirect/timeout behavior. No login, sessions, D1 change or deployment has occurred.
+ 
+
+## 12. Synthetic OAuth Authorization Code + PKCE helpers
+
+Added `auth-oauth-pkce.mjs` and its test suite. It generates 256-bit random state, nonce and verifier values using Web Crypto, derives the S256 challenge, builds a request against fixed allowlisted HTTPS endpoints, and validates callback origin/path, state, parameter uniqueness and result shape. The PKCE verifier is never included in the authorization URL. Provider error descriptions are intentionally not surfaced.
+
+The test suite uses synthetic values only. The helpers do not store or atomically consume transactions, exchange codes, validate an ID token, create sessions, add routes or authorize accounts. A real implementation must use a short-lived server-side transaction store with atomic one-time consumption, bind the stored verifier/nonce to the same state, and add expiry/replay tests before any provider integration.
