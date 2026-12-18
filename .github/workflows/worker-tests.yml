@@ -1,4 +1,4 @@
-name: Worker API tests (including isolated auth utilities)
+name: Worker API and controlled OIDC discovery tests
 
 on:
   push:
