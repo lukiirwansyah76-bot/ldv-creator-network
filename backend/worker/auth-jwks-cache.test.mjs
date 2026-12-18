@@ -157,3 +157,27 @@ test("rejects invalid TTL and malformed key identifiers", async () => {
   const s = setup();
   await assert.rejects(s.resolver.getSigningKey(""), /key ID/);
 });
+
+
+test("coalesces concurrent initial requests into one fetch", async () => {
+  let calls = 0;
+  let release;
+  const gate = new Promise(resolve => { release = resolve; });
+  const resolver = new JwksResolver({
+    jwksUrl: "https://auth.example.test/jwks",
+    allowedHosts: ["auth.example.test"],
+    fetcher: async () => {
+      calls++;
+      await gate;
+      return response({ keys: [key("shared")] });
+    }
+  });
+  const first = resolver.getSigningKey("shared");
+  const second = resolver.getSigningKey("shared");
+  await Promise.resolve();
+  release();
+  const [a, b] = await Promise.all([first, second]);
+  assert.equal(a.kid, "shared");
+  assert.equal(b.kid, "shared");
+  assert.equal(calls, 1);
+});
