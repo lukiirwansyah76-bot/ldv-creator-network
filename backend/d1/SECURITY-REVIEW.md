@@ -1,7 +1,7 @@
 # LDV Creator Network — D1 and API Security Review
 
 Review scope: initial D1 migration, read-only Worker scaffold, and staging deployment checklist.
-Review mode: static review only. No D1 queries, migrations, deployment, or production changes were performed.
+Review mode: static review plus automated schema tests against temporary in-memory SQLite. No Cloudflare D1 queries, migrations, Worker deployment, or production changes were performed.
 
 ## Current safety boundary
 
@@ -17,21 +17,21 @@ Review mode: static review only. No D1 queries, migrations, deployment, or produ
 
 The schema records organization membership and roles, but the Worker does not authenticate a caller or enforce membership against each requested record. CORS does not provide authentication. Keep private routes and all write operations disabled until identity verification and server-side authorization tests exist for every role and organization boundary.
 
-### High: payout and invoice consistency needs stronger integrity rules
+### Partially resolved: payout and invoice consistency
 
-`payout_records` references a creator profile and optionally an invoice, but the schema does not ensure that the invoice currency matches the payout currency, or that a creator receiving a campaign-related payout belongs to that campaign. Add database constraints/triggers and service-layer checks before implementing payout workflows. Do not treat a database status field as proof that money was transferred.
+The staging migration now rejects invoice-linked payouts whose currency differs from the invoice, and rejects campaign-invoice payouts to creators who are not members of that campaign. It also prevents later invoice edits from invalidating those relationships. Automated negative tests cover these cases. Remaining: add service-layer authorization, immutable payment-provider evidence, idempotency, reconciliation, and audited state transitions before any payout workflow. The schema intentionally permits multiple creator payouts against one invoice; it does not assume a one-invoice/one-payout model.
 
-### High: deliverable-to-campaign membership is not enforced
+### Resolved in staging migration: deliverable-to-campaign membership
 
-`deliverables` independently references a campaign and creator profile. It does not currently require that the creator is a member of that same campaign. Add a composite foreign key to `campaign_members(campaign_id, creator_profile_id)` (or an equivalent enforced relation) before accepting deliverable submissions.
+The migration now adds a composite foreign key from `(campaign_id, creator_profile_id)` to `campaign_members`, with a negative test proving a non-member cannot submit a deliverable. This is schema-level integrity only; user authentication and authorization remain separate mandatory controls.
 
-### Medium: global role membership can be duplicated
+### Resolved in staging migration: duplicate global role membership
 
-The unique constraint on `(user_id, organization_id, role)` does not prevent duplicate rows when `organization_id` is NULL under SQLite NULL uniqueness semantics. Add a partial unique index for global memberships where `organization_id IS NULL`.
+A partial unique index now prevents duplicate `(user_id, role)` rows when `organization_id IS NULL`. The schema test suite verifies rejection.
 
-### Medium: campaign and invoice organization consistency
+### Resolved in staging migration: campaign and invoice organization consistency
 
-A campaign's optional project reference is not constrained to the same organization as the campaign. An invoice's optional campaign reference is likewise not constrained to the invoice's organization. Add composite unique keys and foreign keys (or equivalent triggers) so cross-organization references cannot be stored accidentally.
+The migration now adds composite parent keys and foreign keys so a campaign cannot reference another organization's project and an invoice cannot reference another organization's campaign. Negative tests cover both cases.
 
 ### Medium: agreement and payout lifecycle evidence
 
@@ -58,14 +58,18 @@ Items to improve before public launch:
 - Add operational monitoring, rate limiting/abuse controls, backup and restore testing before production.
 - Ensure public project content is moderated and contains no private/client data before publication.
 
+## Automated schema tests
+
+A new GitHub Actions workflow (`D1 schema integrity tests`) applies the migration to a temporary in-memory SQLite database and checks global-role uniqueness, cross-organization references, deliverable membership, payout currency, payout campaign membership, multiple payouts per invoice, and invoice updates that would invalidate payouts. This is not a live Cloudflare D1 test and does not certify authentication or operational security.
+
 ## Required gates before first staging migration/deployment
 
-1. Approve the corrected relational model and constraints.
-2. Add schema-level tests that apply the migration to a clean SQLite/D1-compatible database and verify expected constraints.
-3. Add negative tests for cross-organization references, non-members submitting deliverables, duplicate global roles, and payout currency/member mismatches.
-4. Complete authentication and authorization design before adding private/write routes.
-5. Confirm Cloudflare account, plan limits, backup/export and deletion procedures.
-6. Run a Worker dry-run and review bindings.
+1. Review the corrected relational model and inspect the completed schema-test run.
+2. Confirm D1-specific compatibility for the migration and trigger syntax.
+3. Complete authentication and organization-level authorization design before adding private/write routes.
+4. Define privacy retention/deletion, upload scanning, backups/restore, monitoring, and abuse controls.
+5. Define audited payment lifecycle, idempotency, reconciliation, and service-layer authorization before any money workflow.
+6. Confirm Cloudflare account and plan limits; run a Worker dry-run and review bindings.
 7. Obtain explicit approval before applying the migration to the staging D1 database or deploying the Worker.
 
 ## Review conclusion
