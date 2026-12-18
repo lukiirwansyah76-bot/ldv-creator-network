@@ -48,4 +48,16 @@ test("D1 OAuth adapter works against the real local Wrangler D1 binding", { time
   assert.equal(consumed.filter(item => item.record === null).length, 1);
   assert.deepEqual(consumed.find(item => item.record)?.record, record);
   assert.deepEqual(await post("/test/inspect", { stateHash, needle: record.codeVerifier }), { exists: false, containsPlaintext: false });
+
+  const expiredHash = randomBytes(32).toString("hex");
+  const cleanupNow = Date.now();
+  const expiredRecord = {
+    nonce: randomBytes(32).toString("base64url"),
+    codeVerifier: randomBytes(48).toString("base64url"),
+    redirectUri: "https://api.example.test/auth/callback",
+    createdAt: cleanupNow - 60000, expiresAt: cleanupNow - 30000
+  };
+  assert.deepEqual(await post("/test/put", { stateHash: expiredHash, record: expiredRecord }), { inserted: true });
+  assert.deepEqual(await post("/test/cleanup", { now: cleanupNow, limit: 10 }), { deleted: 1 });
+  assert.deepEqual(await post("/test/inspect", { stateHash: expiredHash, needle: expiredRecord.codeVerifier }), { exists: false, containsPlaintext: false });
 });
