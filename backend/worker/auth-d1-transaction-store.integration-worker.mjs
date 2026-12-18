@@ -11,6 +11,7 @@ export default {
       const body = await request.json();
       if (url.pathname === "/test/put") return json({ inserted: await store.putIfAbsent(body.stateHash, body.record) });
       if (url.pathname === "/test/consume") return json({ record: await store.consumeOnce(body.stateHash) });
+      if (url.pathname === "/test/cleanup") return json({ deleted: await store.deleteExpired(body.now, body.limit) });
       if (url.pathname === "/test/inspect") {
         const row = await env.DB.prepare("SELECT ciphertext FROM oauth_transactions WHERE state_hash = ?").bind(body.stateHash).first();
         return json({ exists: row !== null, containsPlaintext: row?.ciphertext?.includes(body.needle) ?? false });
