@@ -80,7 +80,8 @@ CREATE TABLE IF NOT EXISTS project_briefs (
   closes_at TEXT,
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
   updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
-  CHECK (budget_min_minor IS NULL OR budget_max_minor IS NULL OR budget_max_minor >= budget_min_minor)
+  CHECK (budget_min_minor IS NULL OR budget_max_minor IS NULL OR budget_max_minor >= budget_min_minor),
+  UNIQUE(id, organization_id)
 );
 
 CREATE TABLE IF NOT EXISTS project_applications (
@@ -107,7 +108,10 @@ CREATE TABLE IF NOT EXISTS campaigns (
   start_at TEXT,
   end_at TEXT,
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
-  updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+  updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  UNIQUE(id, organization_id),
+  FOREIGN KEY (project_id, organization_id)
+    REFERENCES project_briefs(id, organization_id)
 );
 
 CREATE TABLE IF NOT EXISTS campaign_members (
@@ -133,7 +137,9 @@ CREATE TABLE IF NOT EXISTS deliverables (
   usage_rights TEXT,
   submitted_at TEXT,
   reviewed_at TEXT,
-  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  FOREIGN KEY (campaign_id, creator_profile_id)
+    REFERENCES campaign_members(campaign_id, creator_profile_id)
 );
 
 CREATE TABLE IF NOT EXISTS agreements (
@@ -162,7 +168,9 @@ CREATE TABLE IF NOT EXISTS invoices (
   status TEXT NOT NULL DEFAULT 'draft'
     CHECK (status IN ('draft','issued','partially_paid','paid','void','overdue')),
   due_at TEXT,
-  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  FOREIGN KEY (campaign_id, organization_id)
+    REFERENCES campaigns(id, organization_id)
 );
 
 CREATE TABLE IF NOT EXISTS payout_records (
@@ -200,6 +208,11 @@ CREATE TABLE IF NOT EXISTS audit_events (
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
 );
 
+-- SQLite treats NULL values as distinct in UNIQUE constraints; global roles need their own guard.
+CREATE UNIQUE INDEX IF NOT EXISTS uq_role_memberships_global
+  ON role_memberships(user_id, role)
+  WHERE organization_id IS NULL;
+
 CREATE INDEX IF NOT EXISTS idx_role_memberships_user_status ON role_memberships(user_id, status);
 CREATE INDEX IF NOT EXISTS idx_role_memberships_org_role ON role_memberships(organization_id, role, status);
 CREATE INDEX IF NOT EXISTS idx_creator_profiles_status ON creator_profiles(profile_status);
@@ -215,6 +228,58 @@ CREATE INDEX IF NOT EXISTS idx_invoices_org_status ON invoices(organization_id, 
 CREATE INDEX IF NOT EXISTS idx_payout_creator_status ON payout_records(creator_profile_id, status);
 CREATE INDEX IF NOT EXISTS idx_consent_user_time ON consent_records(user_id, recorded_at);
 CREATE INDEX IF NOT EXISTS idx_audit_target_time ON audit_events(target_type, target_id, created_at);
+
+-- Keep invoice-linked payouts internally consistent. An invoice may fund multiple
+-- creator payouts; these checks validate each payout, not the aggregate invoice total.
+CREATE TRIGGER IF NOT EXISTS payout_invoice_consistency_insert
+BEFORE INSERT ON payout_records
+WHEN NEW.invoice_id IS NOT NULL
+BEGIN
+  SELECT CASE WHEN NOT EXISTS (
+    SELECT 1 FROM invoices i
+    WHERE i.id = NEW.invoice_id
+      AND i.currency_code = NEW.currency_code
+      AND (i.campaign_id IS NULL OR EXISTS (
+        SELECT 1 FROM campaign_members cm
+        WHERE cm.campaign_id = i.campaign_id
+          AND cm.creator_profile_id = NEW.creator_profile_id
+      ))
+  ) THEN RAISE(ABORT, 'payout invoice currency or campaign membership mismatch') END;
+END;
+
+CREATE TRIGGER IF NOT EXISTS payout_invoice_consistency_update
+BEFORE UPDATE OF invoice_id, creator_profile_id, currency_code ON payout_records
+WHEN NEW.invoice_id IS NOT NULL
+BEGIN
+  SELECT CASE WHEN NOT EXISTS (
+    SELECT 1 FROM invoices i
+    WHERE i.id = NEW.invoice_id
+      AND i.currency_code = NEW.currency_code
+      AND (i.campaign_id IS NULL OR EXISTS (
+        SELECT 1 FROM campaign_members cm
+        WHERE cm.campaign_id = i.campaign_id
+          AND cm.creator_profile_id = NEW.creator_profile_id
+      ))
+  ) THEN RAISE(ABORT, 'payout invoice currency or campaign membership mismatch') END;
+END;
+
+CREATE TRIGGER IF NOT EXISTS invoice_update_preserves_payout_consistency
+BEFORE UPDATE OF campaign_id, organization_id, currency_code ON invoices
+WHEN EXISTS (
+  SELECT 1 FROM payout_records p
+  WHERE p.invoice_id = OLD.id
+    AND (
+      p.currency_code <> NEW.currency_code
+      OR (NEW.campaign_id IS NOT NULL AND NOT EXISTS (
+        SELECT 1 FROM campaign_members cm
+        WHERE cm.campaign_id = NEW.campaign_id
+          AND cm.creator_profile_id = p.creator_profile_id
+      ))
+    )
+)
+BEGIN
+  SELECT RAISE(ABORT, 'invoice update conflicts with existing payouts');
+END;
 
 -- Prevent mutation of audit history through ordinary SQL paths.
 CREATE TRIGGER IF NOT EXISTS audit_events_no_update
