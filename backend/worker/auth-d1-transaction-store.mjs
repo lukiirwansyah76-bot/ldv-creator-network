@@ -16,9 +16,9 @@ function assertD1(db) {
 }
 function validateKeyRing(keys, activeKeyId) {
   if (!keys || typeof keys !== "object" || Array.isArray(keys) || Object.getPrototypeOf(keys) !== Object.prototype) throw new TypeError("oauth_encryption_key_ring_required");
+  if (typeof activeKeyId !== "string" || !/^[A-Za-z0-9_-]{1,32}$/.test(activeKeyId) || !Object.hasOwn(keys, activeKeyId)) throw new TypeError("oauth_active_encryption_key_id_invalid");
   const entries = Object.entries(keys);
   if (entries.length < 1 || entries.length > 5) throw new TypeError("oauth_encryption_key_ring_size_invalid");
-  if (typeof activeKeyId !== "string" || !/^[A-Za-z0-9_-]{1,32}$/.test(activeKeyId) || !Object.hasOwn(keys, activeKeyId)) throw new TypeError("oauth_active_encryption_key_id_invalid");
   const validated = new Map();
   for (const [keyId, encoded] of entries) {
     if (!/^[A-Za-z0-9_-]{1,32}$/.test(keyId)) throw new TypeError("oauth_encryption_key_id_invalid");
