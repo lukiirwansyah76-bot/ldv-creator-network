@@ -136,3 +136,12 @@ Two more isolated modules and their test suites now cover the composition bounda
 - Both suites are wired into GitHub Actions with the existing Worker, token-verifier and JWKS-cache suites.
 
 This is still synthetic integration testing, not a live WorkOS connection. Discovery HTTP fetching, issuer/client approval, routes, sessions, role/tenant authorization, D1 migrations and deployment remain out of scope.
+
+
+## 11. Controlled OIDC discovery fetch (synthetic tests)
+
+Added `auth-oidc-discovery-fetch.mjs` with an injected fetcher. The discovery endpoint is fixed in trusted configuration and must be HTTPS on an explicit host allowlist. Requests use GET, `redirect: "error"`, an abort timeout, a strict response-size ceiling and JSON content-type/status checks. The returned document is validated against the exact configured issuer; its JWKS URI is independently checked against an HTTPS hostname allowlist. Only selected metadata fields are returned.
+
+The synthetic tests cover fixed URL use, URL allowlisting, redirects, non-200 responses, content type, malformed/oversized JSON, issuer and JWKS host mismatch, simulated network outage/timeout, missing configuration and response-field allowlisting. CI includes this suite.
+
+No actual WorkOS endpoint is contacted. No provider-specific discovery URL is approved, and this fetcher is not wired into the Worker or token-verification flow. Before live use, review the exact issuer/discovery URL from provider documentation and validate production DNS/egress/redirect/timeout behavior. No login, sessions, D1 change or deployment has occurred.
