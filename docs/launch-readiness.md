@@ -13,10 +13,12 @@ This checklist is a release gate, not a statement that the items are already imp
 - [ ] Add a public contact channel only after an inbox and response owner are confirmed.
 
 ## Backend and identity
+- [x] Draft authentication and authorization architecture and role/scope matrix (design only; provider and implementation remain pending).
+- [ ] Select and approve a managed OIDC identity provider and document token/session validation.
 - [ ] Choose a dedicated, isolated backend for Creator Network.
 - [ ] Confirm free-tier limits, data region, export, backup, and deletion options before selection.
-- [ ] Configure authentication and email verification.
-- [ ] Implement role membership and organization-level authorization.
+- [ ] Configure authentication, email verification, MFA for privileged roles, and session revocation.
+- [ ] Implement server-side role membership, invitation lifecycle, tenant-scoped authorization, and audited break-glass support access.
 - [ ] Test every route as visitor, creator, brand, reviewer, finance, and administrator.
 - [ ] Add rate limiting, abuse controls, audit logs, and recovery process.
 - [ ] Verify privacy notice, terms, consent, retention, and deletion workflows.
