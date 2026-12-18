@@ -109,3 +109,19 @@ An isolated Web Crypto verifier and Node test suite now exist:
 - This test does not use a real WorkOS account, credentials, network calls, Cloudflare D1 or a deployed Worker.
 
 The test suite is wired into GitHub Actions. Passing these tests is only unit-level evidence; it does not certify the full WorkOS integration or production security.
+
+
+## 9. Isolated JWKS resolver/cache tests (implemented)
+
+A separate `auth-jwks-cache.mjs` utility and synthetic test suite now exist:
+- Accepts only a preconfigured HTTPS JWKS URL whose hostname is in an explicit allowlist; never derives a URL from a token or request.
+- Rejects redirects, non-200 responses, unexpected content types, oversized documents, malformed/empty key sets, duplicate key IDs, non-RSA/non-RS256/non-signing keys and private-key material.
+- Uses a bounded TTL cache; known keys in a fresh cache avoid network calls; expired cache refreshes; an unknown `kid` triggers an immediate refresh to discover rotation.
+- Fails closed if refresh fails and no fresh matching key is already available. Expired stale keys are never used after a failed refresh.
+- Coalesces concurrent refreshes into one in-flight request.
+
+Tests use only an injected fake fetcher and synthetic JWK payloads. They cover first fetch, cache hit, TTL expiry, key rotation, unknown key, network failure with fresh/stale cache, URL allowlisting, redirects/status/content type, malformed/duplicate/unsupported keys, size limits and invalid configuration.
+
+The suite is wired into GitHub Actions alongside the Worker API and synthetic JWT verifier tests. It is not connected to the JWT verifier or any Worker route. No provider discovery request, WorkOS account, credential, D1 migration or deployment is involved.
+
+Before any live integration, the configured JWKS URL must come from a separately validated, pinned OIDC discovery document for the approved issuer/client. Discovery itself, redirect/DNS/network policy, operational refresh behavior and production key-rotation assumptions remain open review items.
