@@ -88,3 +88,12 @@ node --test backend/worker/worker.test.mjs backend/worker/auth-token-verify.test
 ```
 
 These utilities are not wired into Worker routes. Live discovery fetching, trusted provider approval, domain/cookie architecture, sessions, authorization, D1 changes and deployment remain unimplemented.
+
+
+## Controlled OIDC discovery fetch
+
+`auth-oidc-discovery-fetch.mjs` adds an injected-fetcher discovery client. It accepts only a fixed HTTPS discovery URL on an explicit host allowlist, sends a GET with redirects disabled, applies an abort timeout, bounds the response body, requires JSON, validates the exact pinned issuer and validates the resulting JWKS URI against a separate HTTPS host allowlist. It returns only a selected allowlist of discovery metadata fields.
+
+The tests use a synthetic discovery document and fake fetcher; no provider endpoint is contacted. Coverage includes URL trust, redirect/status/content type, invalid JSON, size limits, issuer/JWKS mismatch, network/timeout errors and response-field allowlisting.
+
+The fetcher is injectable for deterministic testing. Production deployment still needs a provider-specific review of the discovery URL and issuer, runtime timeout/redirect behavior, network egress and DNS policy. The discovery client is not called by Worker routes.
