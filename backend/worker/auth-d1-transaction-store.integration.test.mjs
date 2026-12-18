@@ -61,5 +61,5 @@ test("D1 OAuth adapter works against the real local Wrangler D1 binding", { time
   };
   assert.deepEqual(await post("/test/put", { stateHash: expiredHash, record: expiredRecord }), { inserted: true });
   assert.deepEqual(await post("/test/cleanup", { now: cleanupNow, limit: 10 }), { deleted: 1 });
-  assert.deepEqual(await post("/test/inspect", { stateHash: expiredHash, needle: expiredRecord.codeVerifier }), { exists: false, containsPlaintext: false });
+  assert.deepEqual(await post("/test/inspect", { stateHash: expiredHash, needle: expiredRecord.codeVerifier }), { exists: false, keyId: null, containsPlaintext: false });
 });
