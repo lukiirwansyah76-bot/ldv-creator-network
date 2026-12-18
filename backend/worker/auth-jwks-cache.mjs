@@ -71,7 +71,8 @@ export class JwksResolver {
         throw new Error("JWKS endpoint did not return a direct 200 response");
       }
       const contentType = response.headers?.get?.("content-type") || "";
-      if (!/^application\\/(?:json|jwks\\+json)(?:\\s*;|$)/i.test(contentType)) {
+      const mediaType = contentType.split(";")[0].trim().toLowerCase();
+      if (mediaType !== "application/json" && mediaType !== "application/jwk-set+json") {
         throw new Error("JWKS endpoint returned an unexpected content type");
       }
       const declaredLength = Number(response.headers?.get?.("content-length"));
