@@ -1,4 +1,4 @@
-name: Worker API, OIDC discovery and OAuth PKCE tests
+name: Worker API, OIDC discovery and OAuth transaction tests
 
 on:
   push:
@@ -23,5 +23,5 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Run Worker API, AuthKit verifier, JWKS cache and OIDC discovery fetch tests
-        run: node --test backend/worker/worker.test.mjs backend/worker/auth-token-verify.test.mjs backend/worker/auth-jwks-cache.test.mjs backend/worker/auth-oidc-metadata.test.mjs backend/worker/auth-token-verify-with-jwks.test.mjs backend/worker/auth-oidc-discovery-fetch.test.mjs backend/worker/auth-oauth-pkce.test.mjs
+      - name: Run Worker API and isolated authentication tests
+        run: node --test backend/worker/worker.test.mjs backend/worker/auth-token-verify.test.mjs backend/worker/auth-jwks-cache.test.mjs backend/worker/auth-oidc-metadata.test.mjs backend/worker/auth-token-verify-with-jwks.test.mjs backend/worker/auth-oidc-discovery-fetch.test.mjs backend/worker/auth-oauth-pkce.test.mjs backend/worker/auth-oauth-transaction-store.test.mjs
