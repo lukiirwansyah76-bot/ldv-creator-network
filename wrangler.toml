@@ -1,0 +1,13 @@
+# LDV Creator Network — isolated staging Worker only.
+# This file contains a staging D1 identifier, not a credential.
+# Do not deploy until schema/security review and explicit deployment approval.
+name = "ldv-creator-network-api-staging"
+main = "backend/worker/worker.mjs"
+compatibility_date = "2026-12-18"
+workers_dev = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "ldv-creator-network-staging"
+database_id = "8f574491-e467-43c0-8d26-c0ec0f4e9037"
+migrations_dir = "backend/d1/migrations"
