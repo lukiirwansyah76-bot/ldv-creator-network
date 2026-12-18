@@ -152,3 +152,15 @@ No actual WorkOS endpoint is contacted. No provider-specific discovery URL is ap
 Added `auth-oauth-pkce.mjs` and its test suite. It generates 256-bit random state, nonce and verifier values using Web Crypto, derives the S256 challenge, builds a request against fixed allowlisted HTTPS endpoints, and validates callback origin/path, state, parameter uniqueness and result shape. The PKCE verifier is never included in the authorization URL. Provider error descriptions are intentionally not surfaced.
 
 The test suite uses synthetic values only. The helpers do not store or atomically consume transactions, exchange codes, validate an ID token, create sessions, add routes or authorize accounts. A real implementation must use a short-lived server-side transaction store with atomic one-time consumption, bind the stored verifier/nonce to the same state, and add expiry/replay tests before any provider integration.
+
+
+## 13. Synthetic OAuth transaction store and replay protection
+
+Added `auth-oauth-transaction-store.mjs` and a dedicated test suite.
+
+- The storage interface requires `putIfAbsent(key, record)` and `consumeOnce(key)`; production adapters must guarantee both operations atomically across all Worker isolates.
+- The raw state is hashed with SHA-256 for the storage key. The short-lived record binds the nonce, PKCE verifier, redirect URI, creation time and expiry.
+- Callback processing atomically consumes the record before checking expiry, callback parameters or provider result. Expired, malformed and provider-error callbacks burn the transaction and cannot be retried.
+- Tests use an in-memory fake adapter only. They cover expiry boundaries, malformed/duplicate/unknown state, replay, concurrent consumption, concurrent insert, redirect URI binding and safe provider errors.
+
+This is an adapter contract and unit-tested helper, not a production persistence implementation. A JavaScript Map is not safe across Worker isolates or deployments. Before real login, select and review a shared atomic store (including its consistency, TTL, availability and abuse characteristics), then test it under the Cloudflare runtime. No D1 migration or route has been added.
