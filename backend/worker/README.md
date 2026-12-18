@@ -19,7 +19,7 @@ All other routes and all write methods are rejected. There is no registration, l
 5. Run the JavaScript tests with Node.js 22:
 
 ```sh
-node --test backend/worker/worker.test.mjs backend/worker/auth-token-verify.test.mjs backend/worker/auth-jwks-cache.test.mjs backend/worker/auth-oidc-metadata.test.mjs backend/worker/auth-token-verify-with-jwks.test.mjs backend/worker/auth-oidc-discovery-fetch.test.mjs backend/worker/auth-oauth-pkce.test.mjs backend/worker/auth-oauth-transaction-store.test.mjs
+node --test backend/worker/worker.test.mjs backend/worker/auth-token-verify.test.mjs backend/worker/auth-jwks-cache.test.mjs backend/worker/auth-oidc-metadata.test.mjs backend/worker/auth-token-verify-with-jwks.test.mjs backend/worker/auth-oidc-discovery-fetch.test.mjs backend/worker/auth-oauth-pkce.test.mjs backend/worker/auth-oauth-transaction-store.test.mjs backend/worker/auth-d1-transaction-store.test.mjs
 python backend/d1/schema_tests.py
 ```
 
@@ -50,14 +50,15 @@ The following modules are intentionally isolated from Worker routes:
 - `auth-jwks-cache.mjs`: bounded cache for signing keys from a preconfigured HTTPS URL and host allowlist.
 - `auth-oidc-metadata.mjs` and `auth-oidc-discovery-fetch.mjs`: pinned issuer/JWKS metadata validation and a controlled, injected-fetcher discovery client.
 - `auth-oauth-pkce.mjs`: cryptographically random state, nonce and PKCE S256 helpers plus callback validation.
-- `auth-oauth-transaction-store.mjs`: server-side transaction-store contract with hashed state keys, expiry checks and one-time consumption.
+- `auth-oauth-transaction-store.mjs`: adapter-neutral transaction contract with hashed state keys, expiry checks and one-time consumption.
+- `auth-d1-transaction-store.mjs`: D1 adapter using atomic insert-if-absent and delete-returning statements, with AES-256-GCM encrypted transaction payloads.
 
 All tests use synthetic values, ephemeral keys and fake fetch/storage adapters. They do not call WorkOS, access Cloudflare D1, create browser sessions, or expose private routes.
 
 ### OAuth transaction-store safety contract
 
-The transaction helper requires an adapter with atomic `putIfAbsent(key, record)` and `consumeOnce(key)` operations. In production, these operations must be atomic across all Worker isolates (for example, a transactional compare-and-delete primitive). A process-local Map is only a test fake and is not suitable for production or distributed Worker execution.
+The generic helper requires `putIfAbsent(key, record)` and `consumeOnce(key)`. The D1 adapter implements these using single SQL statements: `INSERT ... ON CONFLICT DO NOTHING RETURNING` and `DELETE ... RETURNING`. Cloudflare documents conditional `... RETURNING` statements as the atomic approach for single-use tokens and job claims. The D1 adapter encrypts the nonce, PKCE verifier, redirect URI and timestamps with AES-256-GCM before persistence. It requires a server-side `OAUTH_TRANSACTION_ENCRYPTION_KEY` secret containing a base64-encoded 32-byte key; no key is included in the repository.
 
-The raw OAuth state is not persisted: its SHA-256 digest is used as the storage key. The stored record binds nonce, PKCE verifier, exact redirect URI, creation time and expiry. Callback processing consumes the record before checking expiry or callback shape, so failed and expired callbacks cannot be replayed. The helper does not implement a production adapter, token exchange, session, route, or login.
+`backend/d1/migrations/0002_oauth_transactions.sql` is a draft only. It has NOT been applied to the remote staging database. The D1 adapter tests use a fake binding, not Cloudflare's live D1 runtime; a local Wrangler/D1 compatibility test and a remote staging test must pass before activation. No production adapter is wired to Worker routes, and no login is enabled.
 
 No live provider endpoint, WorkOS account, credential, D1 migration, Cloudflare deployment, domain purchase or billing operation has been used or authorized.
