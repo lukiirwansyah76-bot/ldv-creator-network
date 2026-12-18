@@ -97,3 +97,10 @@ These utilities are not wired into Worker routes. Live discovery fetching, trust
 The tests use a synthetic discovery document and fake fetcher; no provider endpoint is contacted. Coverage includes URL trust, redirect/status/content type, invalid JSON, size limits, issuer/JWKS mismatch, network/timeout errors and response-field allowlisting.
 
 The fetcher is injectable for deterministic testing. Production deployment still needs a provider-specific review of the discovery URL and issuer, runtime timeout/redirect behavior, network egress and DNS policy. The discovery client is not called by Worker routes.
+
+
+## Synthetic OAuth Authorization Code + PKCE helpers
+
+`auth-oauth-pkce.mjs` provides isolated helpers to generate cryptographically random state, nonce and PKCE verifier values; derive an S256 challenge; build an authorization request from fixed allowlisted HTTPS endpoints and redirect URI; and validate callback origin/path, state, one-time result shape and bounded authorization code. The verifier is never placed in the authorization URL. Provider error descriptions are not returned to callers.
+
+Tests use synthetic identifiers and callback URLs. They do not contact an identity provider, persist the transaction, exchange an authorization code, create a session, or add Worker routes. The caller must store state/nonce/verifier in a short-lived, one-time, server-side transaction store and consume it atomically; these helpers alone do not provide replay protection or session security.
