@@ -89,3 +89,11 @@ This document records static findings only; it does not certify the system as se
 - Expired transaction cleanup is implemented as a bounded adapter method (maximum 1,000 rows per call), but no scheduled job or public cleanup endpoint exists.
 - Key lifecycle remains an open gate: the adapter currently has one key and no key-version/dual-decrypt support. Before live use, rehearse a stop-issuance, drain-or-purge, verify-empty, rotate-secret procedure; otherwise implement versioned encryption and dual-key migration first.
 - These tests do not certify remote D1 concurrency, secret storage, live WorkOS integration, browser sessions, or production security. Do not apply migration 0002, create secrets, wire auth routes, or deploy without explicit approval.
+
+
+### Key-versioned OAuth transaction encryption — staging code only
+
+- Each transaction row stores a non-secret `key_id`; AES-256-GCM uses the active server-configured key.
+- The adapter accepts 1–5 keys and an active key ID. New writes use the active key; reads use the row's stored ID. Missing/retired IDs fail closed.
+- Rotation: add the new key, switch active ID, retain old keys while rows reference them, and remove an old key only after privileged verification that no rows reference it or after separately reviewed re-encryption.
+- Migration 0002 remains a draft. Tests use ephemeral synthetic keys only. No Cloudflare secret, remote migration, or deployment was performed.
