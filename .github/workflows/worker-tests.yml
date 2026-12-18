@@ -31,3 +31,5 @@ jobs:
         run: |
           npx --yes wrangler@4 d1 execute ldv-creator-network-staging --local --config wrangler.toml --file=backend/d1/migrations/0002_oauth_transactions.sql
           npx --yes wrangler@4 d1 execute ldv-creator-network-staging --local --config wrangler.toml --command="SELECT name FROM sqlite_master WHERE type='table' AND name='oauth_transactions';"
+      - name: Exercise D1 adapter against local Wrangler runtime only
+        run: node --test backend/worker/auth-d1-transaction-store.integration.test.mjs
