@@ -81,3 +81,11 @@ A new GitHub Actions workflow (`D1 schema integrity tests`) applies the migratio
 The current read-only Worker is a reasonable isolated scaffold, but the database model is not yet ready for creator onboarding, client intake, deliverables, contracts, or money movement. Keep the public informational website separate and keep all application/write/payment capabilities disabled until the listed gates pass.
 
 This document records static findings only; it does not certify the system as secure or production-ready.
+
+## OAuth transaction storage — staging candidate only
+
+- The D1 adapter uses AES-256-GCM encrypted payloads and atomic insert-if-absent / delete-returning operations. Local Wrangler integration tests cover encryption at rest, duplicate insert protection, concurrent one-time consumption, and bounded expired-row cleanup.
+- CI run 50263814594 passed 78 unit tests and 1 local Wrangler/D1 integration test. The migration was validated against a local database configured with a dummy database ID, not the provisioned remote staging D1.
+- Expired transaction cleanup is implemented as a bounded adapter method (maximum 1,000 rows per call), but no scheduled job or public cleanup endpoint exists.
+- Key lifecycle remains an open gate: the adapter currently has one key and no key-version/dual-decrypt support. Before live use, rehearse a stop-issuance, drain-or-purge, verify-empty, rotate-secret procedure; otherwise implement versioned encryption and dual-key migration first.
+- These tests do not certify remote D1 concurrency, secret storage, live WorkOS integration, browser sessions, or production security. Do not apply migration 0002, create secrets, wire auth routes, or deploy without explicit approval.
