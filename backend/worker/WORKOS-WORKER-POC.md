@@ -164,3 +164,20 @@ Added `auth-oauth-transaction-store.mjs` and a dedicated test suite.
 - Tests use an in-memory fake adapter only. They cover expiry boundaries, malformed/duplicate/unknown state, replay, concurrent consumption, concurrent insert, redirect URI binding and safe provider errors.
 
 This is an adapter contract and unit-tested helper, not a production persistence implementation. A JavaScript Map is not safe across Worker isolates or deployments. Before real login, select and review a shared atomic store (including its consistency, TTL, availability and abuse characteristics), then test it under the Cloudflare runtime. No D1 migration or route has been added.
+
+
+## 14. D1 transaction-store candidate
+
+Compared Cloudflare D1 with SQLite-backed Durable Objects for the short-lived OAuth transaction record. The current candidate is the already-provisioned, dedicated Creator Network staging D1 database; no additional storage product or namespace is required.
+
+Cloudflare documents single-statement conditional `... RETURNING` operations for atomic single-use token consumption and job claims. The adapter uses:
+
+- `INSERT ... ON CONFLICT(state_hash) DO NOTHING RETURNING state_hash` for insert-if-absent.
+- `DELETE ... WHERE state_hash = ? RETURNING iv, ciphertext` for atomic consume-once.
+- SHA-256 state hash as the primary key; raw state is not persisted.
+- AES-256-GCM encryption for nonce, PKCE verifier, redirect URI and transaction timestamps. The encryption key is a server-side Worker secret, never committed.
+- A separate draft migration `backend/d1/migrations/0002_oauth_transactions.sql` with expiry index.
+
+The Durable Objects alternative also provides transactional, strongly consistent SQLite storage, but introduces another namespace/binding and per-object design. It remains a valid alternative if later requirements need per-transaction coordination beyond D1's single-statement atomic operations.
+
+**Validation boundary:** current adapter tests use a fake D1 binding. They do not certify Cloudflare's actual D1 runtime, schema deployment, secret configuration, or concurrency behavior remotely. Next gates are local Wrangler D1 compatibility tests, then an explicitly approved remote staging-only schema and concurrency test. The draft migration is not applied, adapter is not wired into Worker routes, and no login is active. No WorkOS account, secret, live endpoint, or deployment has been created.
