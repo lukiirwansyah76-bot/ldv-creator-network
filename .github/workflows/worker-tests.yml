@@ -23,5 +23,5 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Run Worker API and AuthKit token tests
-        run: node --test backend/worker/worker.test.mjs backend/worker/auth-token-verify.test.mjs
+      - name: Run Worker API, AuthKit token and JWKS cache tests
+        run: node --test backend/worker/worker.test.mjs backend/worker/auth-token-verify.test.mjs backend/worker/auth-jwks-cache.test.mjs
