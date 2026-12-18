@@ -4,10 +4,12 @@ on:
   push:
     paths:
       - "backend/worker/**"
+      - "backend/d1/**"
       - ".github/workflows/worker-tests.yml"
   pull_request:
     paths:
       - "backend/worker/**"
+      - "backend/d1/**"
       - ".github/workflows/worker-tests.yml"
 
 permissions:
@@ -24,4 +26,4 @@ jobs:
         with:
           node-version: 22
       - name: Run Worker API and isolated authentication tests
-        run: node --test backend/worker/worker.test.mjs backend/worker/auth-token-verify.test.mjs backend/worker/auth-jwks-cache.test.mjs backend/worker/auth-oidc-metadata.test.mjs backend/worker/auth-token-verify-with-jwks.test.mjs backend/worker/auth-oidc-discovery-fetch.test.mjs backend/worker/auth-oauth-pkce.test.mjs backend/worker/auth-oauth-transaction-store.test.mjs
+        run: node --test backend/worker/worker.test.mjs backend/worker/auth-token-verify.test.mjs backend/worker/auth-jwks-cache.test.mjs backend/worker/auth-oidc-metadata.test.mjs backend/worker/auth-token-verify-with-jwks.test.mjs backend/worker/auth-oidc-discovery-fetch.test.mjs backend/worker/auth-oauth-pkce.test.mjs backend/worker/auth-oauth-transaction-store.test.mjs backend/worker/auth-d1-transaction-store.test.mjs
