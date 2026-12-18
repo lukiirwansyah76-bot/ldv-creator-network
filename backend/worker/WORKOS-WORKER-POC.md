@@ -181,3 +181,28 @@ Cloudflare documents single-statement conditional `... RETURNING` operations for
 The Durable Objects alternative also provides transactional, strongly consistent SQLite storage, but introduces another namespace/binding and per-object design. It remains a valid alternative if later requirements need per-transaction coordination beyond D1's single-statement atomic operations.
 
 **Validation boundary:** current adapter tests use a fake D1 binding. They do not certify Cloudflare's actual D1 runtime, schema deployment, secret configuration, or concurrency behavior remotely. Next gates are local Wrangler D1 compatibility tests, then an explicitly approved remote staging-only schema and concurrency test. The draft migration is not applied, adapter is not wired into Worker routes, and no login is active. No WorkOS account, secret, live endpoint, or deployment has been created.
+
+### 15. Local D1 runtime validation and expiry maintenance
+
+The D1 adapter now has a local-only Wrangler integration harness:
+- wrangler.d1-test.toml uses a dummy database ID and local state only; it does not point at the provisioned staging database.
+- auth-d1-transaction-store.integration-worker.mjs exposes test-only put, consume, inspect and cleanup operations. It is not the production Worker entry point and must never be deployed.
+- auth-d1-transaction-store.integration.test.mjs runs Wrangler locally and verifies AES-GCM ciphertext is not plaintext, duplicate inserts do not overwrite, concurrent consumers yield exactly one record, consumed rows disappear, and expired rows are deleted while live rows remain.
+- CI validates migration 0002 using the dummy-ID local D1 database, then runs the local Wrangler Worker integration test.
+
+Latest recorded CI run: 78 unit tests pass, plus 1 local Wrangler/D1 integration test; migration validation and integration step both succeeded. This validates local compatibility only, not remote D1 concurrency, production secret handling, or deployment.
+
+The adapter includes deleteExpired(now, limit) with a strict maximum of 1,000 rows per call. It is not exposed on the production Worker and no scheduled cleanup is configured. A future maintenance trigger must be separately authorized, server-side only, monitored, and bounded.
+
+### 16. Encryption-key lifecycle — unresolved operational gate
+
+The current adapter accepts one AES-256-GCM key and does not implement key IDs or dual-key decryption. Therefore key rotation must not be improvised while live transactions may exist.
+
+Before any live use, document and rehearse a controlled rotation procedure:
+1. Stop issuing new OAuth transactions.
+2. Wait beyond the maximum transaction TTL (currently 600 seconds) plus an operational clock-skew margin, or explicitly purge all pending transactions if emergency rotation is required.
+3. Run bounded expiry cleanup until no rows remain; verify the table is empty using a privileged maintenance path.
+4. Replace the Worker secret through the approved secret-management process.
+5. Resume transaction creation and verify a synthetic transaction round trip.
+
+If the table cannot be proven empty, do not replace the key: first design and test versioned ciphertext/key IDs with dual-key decrypt and a re-encryption migration. The encryption key must never be committed, logged, returned to clients, or reused by another LDV unit. No key or secret has been created or rotated as part of this work.
