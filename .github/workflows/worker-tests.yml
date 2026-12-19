@@ -1,15 +1,19 @@
-name: Backend API tests
+name: Backend API and schema tests
 
 on:
   push:
     paths:
       - "backend/worker/**"
+      - "backend/d1/**"
       - "functions/**"
       - "_routes.json"
       - ".github/workflows/worker-tests.yml"
   pull_request:
     paths:
       - "backend/worker/**"
+      - "backend/d1/**"
+      - "functions/**"
+      - "_routes.json"
       - ".github/workflows/worker-tests.yml"
 
 permissions:
@@ -25,5 +29,11 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
       - name: Run Worker and Pages Functions tests
         run: node --test backend/worker/worker.test.mjs functions/tests/pages-functions.test.mjs
+      - name: Run local D1 schema constraint tests
+        run: python -m unittest backend/d1/tests/role_membership_constraints.py
