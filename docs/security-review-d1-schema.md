@@ -76,7 +76,7 @@ The original migration remains unchanged. The follow-up migration is a candidate
 
 ### Tenant and workflow integrity — candidate migration 0003
 
-- Project creator must have an active brand/campaign-manager membership in the same verified organization and an active user account.
+- Project creator must have an active brand membership in the same verified organization and an active user account.
 - New applications require a published, currently open project, an approved creator profile, an active user account, and an active global creator role.
 - A campaign linked to a project must belong to that project's organization.
 - A deliverable requires an accepted or active membership in the same campaign.
