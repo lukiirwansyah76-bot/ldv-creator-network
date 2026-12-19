@@ -2,8 +2,7 @@
 -- Applies after 0001_initial_schema.sql and 0002_role_membership_integrity.sql.
 -- Defense-in-depth constraints; server-side authorization is still mandatory.
 
--- A project creator must hold an active organization-scoped brand or
--- campaign_manager membership in the same organization.
+-- A project creator must hold an active brand membership in the same organization.
 CREATE TRIGGER IF NOT EXISTS project_briefs_owner_insert
 BEFORE INSERT ON project_briefs
 WHEN NOT EXISTS (
