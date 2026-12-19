@@ -8,6 +8,7 @@ This directory contains a **candidate schema only**. No remote Cloudflare D1 dat
 2. `migrations/0002_role_membership_integrity.sql` — Phase 1 role scope and uniqueness.
 3. `migrations/0003_tenant_workflow_integrity.sql` — project ownership, application eligibility, campaign/project organization matching, and deliverable membership constraints.
 4. `migrations/0004_reviewer_and_update_integrity.sql` — reviewer-gated publication, application reassignment checks, and campaign-member eligibility.
+5. `migrations/0005_published_brief_review_gate.sql` — requires a published brief to return to review before material content or budget changes.
 
 These migrations are not production-ready and must not be applied to production.
 
@@ -21,7 +22,7 @@ python3 -m unittest backend/d1/tests/role_membership_constraints.py
 
 The test suite uses Python's built-in SQLite module and an in-memory database. It applies all SQL migrations in filename order and inserts synthetic users, organizations, roles, projects, profiles, campaigns, and applications. It does not connect to Cloudflare or create persistent data.
 
-GitHub Actions is configured to run the suite when relevant D1 files change. Confirm a successful workflow run before treating the tests as verified.
+GitHub Actions runs the Worker, Pages Functions, authorization-policy, and local SQLite schema suites when relevant files change. Confirm a successful workflow run for the exact latest commit before treating changes as verified.
 
 ## Important security boundary
 
