@@ -9,6 +9,7 @@ This directory contains a **candidate schema only**. No remote Cloudflare D1 dat
 3. `migrations/0003_tenant_workflow_integrity.sql` — project ownership, application eligibility, campaign/project organization matching, and deliverable membership constraints.
 4. `migrations/0004_reviewer_and_update_integrity.sql` — reviewer-gated publication, application reassignment checks, and campaign-member eligibility.
 5. `migrations/0005_published_brief_review_gate.sql` — requires a published brief to return to review before material content or budget changes.
+6. `migrations/0006_no_project_self_review.sql` — prevents a project creator from recording themselves as reviewer.
 
 These migrations are not production-ready and must not be applied to production.
 
