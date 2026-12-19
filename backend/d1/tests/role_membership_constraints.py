@@ -26,6 +26,10 @@ class RoleMembershipConstraintsTest(unittest.TestCase):
             "INSERT INTO users (id, email, account_status) VALUES ('u2', 'u2@example.test', 'active')"
         )
         self.db.execute(
+            "INSERT INTO users (id, email, account_status) VALUES ('u3', 'u3@example.test', 'active')"
+        )
+        self.insert_role("reviewer1", "u3", "reviewer")
+        self.db.execute(
             "INSERT INTO organizations (id, name, organization_type, status, created_by) "
             "VALUES ('org1', 'Brand One', 'brand', 'verified', 'u1')"
         )
@@ -48,8 +52,10 @@ class RoleMembershipConstraintsTest(unittest.TestCase):
                     status="published", closes_at=None):
         self.db.execute(
             """INSERT INTO project_briefs
-               (id, organization_id, created_by, title, summary, status, published_at, closes_at)
-               VALUES (?, ?, ?, 'Project', 'Brief', ?, strftime('%Y-%m-%dT%H:%M:%fZ','now'), ?)""",
+               (id, organization_id, created_by, title, summary, status, published_at, closes_at,
+                reviewed_by, reviewed_at)
+               VALUES (?, ?, ?, 'Project', 'Brief', ?, strftime('%Y-%m-%dT%H:%M:%fZ','now'), ?,
+                       'u3', strftime('%Y-%m-%dT%H:%M:%fZ','now'))""",
             (project_id, organization_id, created_by, status, closes_at),
         )
 
@@ -96,6 +102,24 @@ class RoleMembershipConstraintsTest(unittest.TestCase):
             self.db.execute(
                 "UPDATE role_memberships SET organization_id='org1' WHERE id='r1'"
             )
+
+    def test_brand_cannot_publish_without_reviewer_approval(self):
+        self.insert_role("brand1", "u1", "brand", "org1")
+        with self.assertRaisesRegex(sqlite3.IntegrityError, "project_publication_requires_active_reviewer"):
+            self.db.execute(
+                """INSERT INTO project_briefs
+                   (id,organization_id,created_by,title,summary,status,published_at)
+                   VALUES ('p-no-review','org1','u1','Project','Brief','published',
+                           strftime('%Y-%m-%dT%H:%M:%fZ','now'))"""
+            )
+
+    def test_active_reviewer_can_publish_for_verified_organization(self):
+        self.insert_role("brand1", "u1", "brand", "org1")
+        self.add_project()
+        status = self.db.execute(
+            "SELECT status FROM project_briefs WHERE id='p1'"
+        ).fetchone()[0]
+        self.assertEqual(status, "published")
 
     def test_project_creator_must_be_active_member_of_own_organization(self):
         self.insert_role("r1", "u1", "brand", "org1")
@@ -162,6 +186,35 @@ class RoleMembershipConstraintsTest(unittest.TestCase):
             self.db.execute(
                 "INSERT INTO project_applications (id,project_id,creator_profile_id) "
                 "VALUES ('app1','p1','cp2')"
+            )
+
+    def test_application_update_rechecks_creator_and_project_eligibility(self):
+        self.insert_role("brand1", "u1", "brand", "org1")
+        self.insert_role("creator1", "u2", "creator")
+        self.add_project("p1")
+        self.add_project("p2", status="draft")
+        self.add_creator_profile("cp2", "u2")
+        self.db.execute(
+            "INSERT INTO project_applications (id,project_id,creator_profile_id) "
+            "VALUES ('app1','p1','cp2')"
+        )
+        with self.assertRaisesRegex(sqlite3.IntegrityError, "creator_or_project_not_eligible"):
+            self.db.execute(
+                "UPDATE project_applications SET project_id='p2' WHERE id='app1'"
+            )
+
+    def test_campaign_member_must_be_an_approved_active_creator(self):
+        self.insert_role("brand1", "u1", "brand", "org1")
+        self.add_project()
+        self.db.execute(
+            "INSERT INTO campaigns (id,organization_id,project_id,title) "
+            "VALUES ('c1','org1','p1','Campaign')"
+        )
+        self.add_creator_profile("cp2", "u2")
+        with self.assertRaisesRegex(sqlite3.IntegrityError, "campaign_member_creator_not_eligible"):
+            self.db.execute(
+                "INSERT INTO campaign_members (id,campaign_id,creator_profile_id,status) "
+                "VALUES ('cm-bad','c1','cp2','invited')"
             )
 
     def test_campaign_project_must_belong_to_same_organization(self):
