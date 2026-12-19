@@ -64,6 +64,29 @@ A local SQLite regression suite was added at `backend/d1/tests/role_membership_c
 
 The original migration remains unchanged. The follow-up migration is a candidate and has **not** been applied to any database. Cross-tenant authorization, project eligibility, audit controls, and deferring financial tables remain open work.
 
+## Follow-up implementation on the Phase 1 branch
+
+### Role scope and uniqueness — candidate migration 0002
+
+- Global roles: `creator`, `reviewer`, `administrator`.
+- Organization-scoped roles: `brand`, `campaign_manager`.
+- `finance_operator` is reserved and rejected until a later phase defines its access model.
+- Partial unique indexes prevent duplicate global and organization-scoped memberships.
+- Insert/update triggers reject role/scope mismatches.
+
+### Tenant and workflow integrity — candidate migration 0003
+
+- Project creator must have an active brand/campaign-manager membership in the same verified organization and an active user account.
+- New applications require a published, currently open project, an approved creator profile, an active user account, and an active global creator role.
+- A campaign linked to a project must belong to that project's organization.
+- A deliverable requires an accepted or active membership in the same campaign.
+
+### Local regression coverage
+
+`backend/d1/tests/role_membership_constraints.py` now applies every migration in order to an in-memory SQLite database and checks role, tenant, workflow, and foreign-key constraints. The test suite contains 16 cases. GitHub Actions is configured to run it for relevant pushes and pull requests. A passing workflow run for these latest commits has not yet been confirmed.
+
+These triggers are defense-in-depth only. They do not authenticate a requester, do not replace server-side authorization, and do not prove that an HTTP endpoint is safe.
+
 ## Positive observations
 
 - User email is case-insensitively unique.
