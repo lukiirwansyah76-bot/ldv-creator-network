@@ -121,3 +121,12 @@ test("preflight allows only the configured site origin", async () => {
   assert.equal(response.headers.get("access-control-allow-methods"), "GET, OPTIONS");
   assert.equal(response.headers.get("access-control-allow-origin"), "https://lukiirwansyah76-bot.github.io");
 });
+
+test("foreign-origin preflight is rejected without CORS permission", async () => {
+  const response = await worker.fetch(request("/api/health", {
+    method: "OPTIONS",
+    headers: { Origin: "https://attacker.example" },
+  }), mockEnv());
+  assert.equal(response.status, 403);
+  assert.equal(response.headers.get("access-control-allow-origin"), null);
+});
