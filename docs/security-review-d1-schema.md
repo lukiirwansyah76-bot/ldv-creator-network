@@ -87,6 +87,16 @@ The original migration remains unchanged. The follow-up migration is a candidate
 
 These triggers are defense-in-depth only. They do not authenticate a requester, do not replace server-side authorization, and do not prove that an HTTP endpoint is safe.
 
+### Reviewer publication gate and update-path integrity — candidate migration 0004
+
+- Adds `reviewed_by` and `reviewed_at` to project briefs.
+- A project cannot be inserted or moved into the published state without an active global reviewer/administrator recorded as reviewer.
+- Reassignment of an existing application rechecks creator and project eligibility.
+- Campaign membership requires an approved creator profile, active account, and active global creator role.
+- Adds negative tests for self-publication, ineligible campaign members, and application reassignment.
+
+These database checks are defense in depth. The application must still derive reviewer identity from a verified session and must not accept a browser-supplied reviewer ID as authority.
+
 ## Positive observations
 
 - User email is case-insensitively unique.
