@@ -6,13 +6,14 @@
 
 ## Recommendation
 
-Prototype **Better Auth with its native Cloudflare D1 support** first. This is the lowest-friction candidate for the current Worker + D1 architecture because it can use the existing server-side D1 binding rather than introducing a second identity/database platform.
+Prototype **Better Auth 1.7.30 with its native Cloudflare D1 support** first. Pin this exact stable version for the initial spike; do not use the 1.8 beta line. Better Auth documents passing the D1 binding directly. The current Worker template compatibility date (2026-12-18) is later than the date at which Cloudflare Workers enable Node.js compatibility by default. This is still only a candidate: the current GitHub Pages + separate Worker topology must be resolved before public browser login.
 
 This is a technical candidate, not a final production approval. Do not create a D1 database, install packages in production, add secrets, or deploy from this document.
 
 ## Evidence checked
 
-- Better Auth's current release notes describe Cloudflare D1 as a first-class database option and say its D1 dialect uses the native API and `batch()` for atomicity because D1 does not support interactive transactions: https://better-auth.com/blog/1-5
+- Better Auth 1.7.30 is the current stable npm release checked on 2026-12-19; pin exact version for the spike: https://www.npmjs.com/package/better-auth
+- Better Auth documents native Cloudflare D1 binding support and use of D1 `batch()` because D1 does not support interactive transactions: https://better-auth.com/blog/1-5
 - Better Auth's Cloudflare guide documents Node.js compatibility requirements, Worker secret handling, and using `CF-Connecting-IP` for client IP detection/rate-limit identity: https://github.com/better-auth/better-auth/blob/main/docs/content/docs/guides/cloudflare.mdx
 - Supabase is a credible managed alternative. Its current pricing page lists a Free plan with 50,000 monthly active users and a 500 MB database, but free projects pause after one week of inactivity; Pro starts at $25/month: https://supabase.com/pricing
 - Supabase Auth supports email/password, magic link, OTP, social sign-in, and MFA features; it is closely integrated with Supabase Postgres and RLS: https://supabase.com/docs/guides/auth
@@ -30,12 +31,12 @@ This is a technical candidate, not a final production approval. Do not create a 
 Before adding protected routes:
 
 - Confirm the exact compatible package versions and lock them.
-- Configure `nodejs_compat` and the current compatibility date according to the official guide.
+- Confirm the Worker compatibility date/flags meet Better Auth's Node.js API requirements; current template date is 2026-12-18.
 - Ensure the auth instance is created in a Worker-safe request lifecycle; do not retain unsupported database connections across requests.
 - Configure IP extraction from `CF-Connecting-IP`; do not rely on absent `X-Forwarded-For`.
 - Keep `BETTER_AUTH_SECRET` in a Worker secret binding only. Never commit secrets or put them in static site JavaScript.
 - Verify email verification and account recovery using a controlled test inbox.
-- Verify cookie domain, Secure, HttpOnly, SameSite, CSRF/origin checks, session expiry, logout, and session revocation.
+- Resolve the cross-site cookie issue first: GitHub Pages and a separate `workers.dev` API are different sites. Prefer a same-origin frontend/API deployment. Verify cookie domain, Secure, HttpOnly, SameSite, CSRF/origin checks, session expiry, logout, and session revocation.
 - Verify D1 schema generation/migrations in an isolated disposable test database only.
 - Test D1 batch behavior and rollback assumptions; do not assume interactive transaction semantics.
 - Test rate limits, brute-force protections, suspended-account handling, and admin MFA.
@@ -56,4 +57,4 @@ Before adding protected routes:
 
 Choose managed Supabase Auth instead if the prototype shows that email delivery, recovery, session handling, MFA, export, or operational maintenance cannot be made reliable with the Worker-native approach. Re-evaluate if a separate managed Postgres/auth service becomes strategically preferable.
 
-No provider is considered production-ready until all prototype gates pass and the owner approves the architecture. Public registration stays disabled until staging authorization tests pass.
+No provider is considered production-ready until all prototype gates pass and the owner approves the architecture. The separate origin issue is tracked in `docs/auth-origin-architecture.md`. Public registration stays disabled until same-origin staging and authorization tests pass.
