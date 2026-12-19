@@ -34,6 +34,6 @@ jobs:
         with:
           python-version: "3.12"
       - name: Run Worker and Pages Functions tests
-        run: node --test backend/worker/worker.test.mjs functions/tests/pages-functions.test.mjs
+        run: node --test backend/worker/worker.test.mjs functions/tests/pages-functions.test.mjs functions/tests/authorization.test.mjs
       - name: Run local D1 schema constraint tests
         run: python -m unittest backend/d1/tests/role_membership_constraints.py
