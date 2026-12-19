@@ -31,7 +31,7 @@ WHEN NOT EXISTS (
   JOIN organizations o ON o.id = rm.organization_id
   WHERE rm.user_id = NEW.created_by
     AND rm.organization_id = NEW.organization_id
-    AND rm.role IN ('brand', 'campaign_manager')
+    AND rm.role = 'brand'
     AND rm.status = 'active'
     AND u.account_status = 'active'
     AND o.status = 'verified'
