@@ -67,3 +67,57 @@ test("missing D1 binding fails closed", async () => {
   const response = await worker.fetch(request("/api/health"), {});
   assert.equal(response.status, 503);
 });
+
+test("health endpoint fails closed when the D1 query fails", async () => {
+  const env = {
+    DB: {
+      prepare() {
+        return { async first() { throw new Error("database unavailable"); } };
+      },
+    },
+  };
+  const response = await worker.fetch(request("/api/health"), env);
+  assert.equal(response.status, 503);
+  assert.deepEqual(await response.json(), { error: "service_unavailable" });
+});
+
+test("public project pagination is capped to safe bounds", async () => {
+  const env = mockEnv();
+  const response = await worker.fetch(
+    request("/api/public/projects?limit=500&offset=999999"),
+    env,
+  );
+  assert.equal(response.status, 200);
+  assert.deepEqual(env.calls[0].values, [50, 10000]);
+});
+
+test("public project pagination rejects non-integer values", async () => {
+  const response = await worker.fetch(
+    request("/api/public/projects?limit=2.5&offset=0"),
+    mockEnv(),
+  );
+  assert.equal(response.status, 400);
+  assert.deepEqual(await response.json(), { error: "invalid_pagination" });
+});
+
+test("allowed origin receives narrow CORS headers", async () => {
+  const response = await worker.fetch(request("/api/health", {
+    headers: { Origin: "https://lukiirwansyah76-bot.github.io" },
+  }), mockEnv());
+  assert.equal(response.status, 200);
+  assert.equal(
+    response.headers.get("access-control-allow-origin"),
+    "https://lukiirwansyah76-bot.github.io",
+  );
+  assert.equal(response.headers.get("vary"), "Origin");
+});
+
+test("preflight allows only the configured site origin", async () => {
+  const response = await worker.fetch(request("/api/health", {
+    method: "OPTIONS",
+    headers: { Origin: "https://lukiirwansyah76-bot.github.io" },
+  }), mockEnv());
+  assert.equal(response.status, 204);
+  assert.equal(response.headers.get("access-control-allow-methods"), "GET, OPTIONS");
+  assert.equal(response.headers.get("access-control-allow-origin"), "https://lukiirwansyah76-bot.github.io");
+});
