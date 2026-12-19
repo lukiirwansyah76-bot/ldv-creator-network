@@ -1,9 +1,11 @@
-name: Worker API tests
+name: Backend API tests
 
 on:
   push:
     paths:
       - "backend/worker/**"
+      - "functions/**"
+      - "_routes.json"
       - ".github/workflows/worker-tests.yml"
   pull_request:
     paths:
@@ -23,5 +25,5 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Run Worker API tests
-        run: node --test backend/worker/worker.test.mjs
+      - name: Run Worker and Pages Functions tests
+        run: node --test backend/worker/worker.test.mjs functions/tests/pages-functions.test.mjs
