@@ -83,7 +83,7 @@ The original migration remains unchanged. The follow-up migration is a candidate
 
 ### Local regression coverage
 
-`backend/d1/tests/role_membership_constraints.py` now applies every migration in order to an in-memory SQLite database and checks role, tenant, workflow, and foreign-key constraints. The test suite contains 16 cases. GitHub Actions is configured to run it for relevant pushes and pull requests. A passing workflow run for these latest commits has not yet been confirmed.
+`backend/d1/tests/role_membership_constraints.py` now applies every migration in order to an in-memory SQLite database and checks role, tenant, workflow, and foreign-key constraints. The test suite contains 24 cases. GitHub Actions is configured to run it for relevant pushes and pull requests. A passing workflow run for these latest commits has not yet been confirmed.
 
 These triggers are defense-in-depth only. They do not authenticate a requester, do not replace server-side authorization, and do not prove that an HTTP endpoint is safe.
 
@@ -96,6 +96,12 @@ These triggers are defense-in-depth only. They do not authenticate a requester, 
 - Adds negative tests for self-publication, ineligible campaign members, and application reassignment.
 
 These database checks are defense in depth. The application must still derive reviewer identity from a verified session and must not accept a browser-supplied reviewer ID as authority.
+
+### Published brief re-review gate — candidate migration 0005
+
+- Material edits to a published brief's title, summary, eligibility, deliverables, budget, or currency are rejected while it remains published.
+- The brief must first move back to `review`; it can only return to `published` with a valid active reviewer recorded by the server.
+- Additional local tests cover this re-review path and project-owner organization changes.
 
 ## Positive observations
 
