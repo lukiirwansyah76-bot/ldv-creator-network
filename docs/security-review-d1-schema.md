@@ -51,6 +51,19 @@ Campaigns, agreements, invoices, and payout records are present even though paym
 
 **Required fix:** consider moving these tables into later migrations when those features are actually approved. Until then, do not expose routes or UI for collecting funds, issuing invoices, or recording payouts.
 
+## Follow-up implementation on the Phase 1 branch
+
+A candidate follow-up migration, `0002_role_membership_integrity.sql`, now addresses findings 1 and 2 for the agreed Phase 1 role scope:
+- Global roles: `creator`, `reviewer`, `administrator`.
+- Organization-scoped roles: `brand`, `campaign_manager`.
+- `finance_operator` is reserved and rejected until a later phase defines its access model.
+- Partial unique indexes prevent duplicate global and organization-scoped memberships.
+- Insert/update triggers reject role/scope mismatches.
+
+A local SQLite regression suite was added at `backend/d1/tests/role_membership_constraints.py`. It covers duplicate rejection, allowed multi-organization membership, invalid scope, reserved finance role, update-time enforcement, and foreign-key integrity. These tests are configured in GitHub Actions; execution must be confirmed from a successful workflow run before calling them verified.
+
+The original migration remains unchanged. The follow-up migration is a candidate and has **not** been applied to any database. Cross-tenant authorization, project eligibility, audit controls, and deferring financial tables remain open work.
+
 ## Positive observations
 
 - User email is case-insensitively unique.
