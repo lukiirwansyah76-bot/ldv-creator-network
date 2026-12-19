@@ -7,6 +7,7 @@ This directory contains a **candidate schema only**. No remote Cloudflare D1 dat
 1. `migrations/0001_initial_schema.sql` — initial domain tables and indexes.
 2. `migrations/0002_role_membership_integrity.sql` — Phase 1 role scope and uniqueness.
 3. `migrations/0003_tenant_workflow_integrity.sql` — project ownership, application eligibility, campaign/project organization matching, and deliverable membership constraints.
+4. `migrations/0004_reviewer_and_update_integrity.sql` — reviewer-gated publication, application reassignment checks, and campaign-member eligibility.
 
 These migrations are not production-ready and must not be applied to production.
 
