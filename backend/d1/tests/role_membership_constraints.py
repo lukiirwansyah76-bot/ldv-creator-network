@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Local SQLite regression tests for LDV Creator Network role constraints.
+"""Local SQLite regression tests for LDV Creator Network database constraints.
 
 Run from the repository root:
   python3 -m unittest backend/d1/tests/role_membership_constraints.py
@@ -17,8 +17,8 @@ class RoleMembershipConstraintsTest(unittest.TestCase):
     def setUp(self):
         self.db = sqlite3.connect(":memory:")
         self.db.execute("PRAGMA foreign_keys = ON")
-        self.db.executescript((MIGRATIONS / "0001_initial_schema.sql").read_text())
-        self.db.executescript((MIGRATIONS / "0002_role_membership_integrity.sql").read_text())
+        for migration in sorted(MIGRATIONS.glob("*.sql")):
+            self.db.executescript(migration.read_text())
         self.db.execute(
             "INSERT INTO users (id, email, account_status) VALUES ('u1', 'u1@example.test', 'active')"
         )
@@ -42,6 +42,22 @@ class RoleMembershipConstraintsTest(unittest.TestCase):
             "INSERT INTO role_memberships (id, user_id, organization_id, role, status) "
             "VALUES (?, ?, ?, ?, 'active')",
             (role_id, user_id, organization_id, role),
+        )
+
+    def add_project(self, project_id="p1", organization_id="org1", created_by="u1",
+                    status="published", closes_at=None):
+        self.db.execute(
+            """INSERT INTO project_briefs
+               (id, organization_id, created_by, title, summary, status, published_at, closes_at)
+               VALUES (?, ?, ?, 'Project', 'Brief', ?, strftime('%Y-%m-%dT%H:%M:%fZ','now'), ?)""",
+            (project_id, organization_id, created_by, status, closes_at),
+        )
+
+    def add_creator_profile(self, profile_id="cp1", owner="u1", status="approved"):
+        self.db.execute(
+            "INSERT INTO creator_profiles (id, owner_user_id, public_name, profile_status) "
+            "VALUES (?, ?, ?, ?)",
+            (profile_id, owner, profile_id, status),
         )
 
     def test_duplicate_global_role_is_rejected(self):
@@ -80,6 +96,106 @@ class RoleMembershipConstraintsTest(unittest.TestCase):
             self.db.execute(
                 "UPDATE role_memberships SET organization_id='org1' WHERE id='r1'"
             )
+
+    def test_project_creator_must_be_active_member_of_own_organization(self):
+        self.insert_role("r1", "u1", "brand", "org1")
+        self.add_project()
+        with self.assertRaisesRegex(sqlite3.IntegrityError, "project_creator_not_authorized"):
+            self.add_project("p2", "org2", "u1")
+
+    def test_project_creator_membership_must_be_active(self):
+        self.db.execute(
+            "INSERT INTO role_memberships (id,user_id,organization_id,role,status) "
+            "VALUES ('r1','u1','org1','brand','revoked')"
+        )
+        with self.assertRaisesRegex(sqlite3.IntegrityError, "project_creator_not_authorized"):
+            self.add_project()
+
+    def test_application_requires_active_creator_and_approved_profile(self):
+        self.insert_role("brand1", "u1", "brand", "org1")
+        self.insert_role("creator1", "u2", "creator")
+        self.add_project()
+        self.add_creator_profile("cp2", "u2")
+        self.db.execute(
+            "INSERT INTO project_applications (id,project_id,creator_profile_id) "
+            "VALUES ('app1','p1','cp2')"
+        )
+
+    def test_application_rejects_unpublished_project(self):
+        self.insert_role("brand1", "u1", "brand", "org1")
+        self.insert_role("creator1", "u2", "creator")
+        self.add_project(status="draft")
+        self.add_creator_profile("cp2", "u2")
+        with self.assertRaisesRegex(sqlite3.IntegrityError, "creator_or_project_not_eligible"):
+            self.db.execute(
+                "INSERT INTO project_applications (id,project_id,creator_profile_id) "
+                "VALUES ('app1','p1','cp2')"
+            )
+
+    def test_application_rejects_expired_project(self):
+        self.insert_role("brand1", "u1", "brand", "org1")
+        self.insert_role("creator1", "u2", "creator")
+        self.add_project(closes_at="2000-01-01T00:00:00.000Z")
+        self.add_creator_profile("cp2", "u2")
+        with self.assertRaisesRegex(sqlite3.IntegrityError, "creator_or_project_not_eligible"):
+            self.db.execute(
+                "INSERT INTO project_applications (id,project_id,creator_profile_id) "
+                "VALUES ('app1','p1','cp2')"
+            )
+
+    def test_application_rejects_unapproved_profile(self):
+        self.insert_role("brand1", "u1", "brand", "org1")
+        self.insert_role("creator1", "u2", "creator")
+        self.add_project()
+        self.add_creator_profile("cp2", "u2", "submitted")
+        with self.assertRaisesRegex(sqlite3.IntegrityError, "creator_or_project_not_eligible"):
+            self.db.execute(
+                "INSERT INTO project_applications (id,project_id,creator_profile_id) "
+                "VALUES ('app1','p1','cp2')"
+            )
+
+    def test_application_rejects_creator_without_active_creator_role(self):
+        self.insert_role("brand1", "u1", "brand", "org1")
+        self.add_project()
+        self.add_creator_profile("cp2", "u2")
+        with self.assertRaisesRegex(sqlite3.IntegrityError, "creator_or_project_not_eligible"):
+            self.db.execute(
+                "INSERT INTO project_applications (id,project_id,creator_profile_id) "
+                "VALUES ('app1','p1','cp2')"
+            )
+
+    def test_campaign_project_must_belong_to_same_organization(self):
+        self.insert_role("brand1", "u1", "brand", "org1")
+        self.insert_role("brand2", "u2", "brand", "org2")
+        self.add_project()
+        with self.assertRaisesRegex(sqlite3.IntegrityError, "campaign_project_organization_mismatch"):
+            self.db.execute(
+                "INSERT INTO campaigns (id,organization_id,project_id,title) "
+                "VALUES ('c1','org2','p1','Campaign')"
+            )
+
+    def test_deliverable_requires_campaign_membership(self):
+        self.insert_role("brand1", "u1", "brand", "org1")
+        self.insert_role("creator1", "u2", "creator")
+        self.add_project()
+        self.add_creator_profile("cp2", "u2")
+        self.db.execute(
+            "INSERT INTO campaigns (id,organization_id,project_id,title) "
+            "VALUES ('c1','org1','p1','Campaign')"
+        )
+        with self.assertRaisesRegex(sqlite3.IntegrityError, "deliverable_creator_not_campaign_member"):
+            self.db.execute(
+                "INSERT INTO deliverables (id,campaign_id,creator_profile_id,title) "
+                "VALUES ('d1','c1','cp2','Draft deliverable')"
+            )
+        self.db.execute(
+            "INSERT INTO campaign_members (id,campaign_id,creator_profile_id,status) "
+            "VALUES ('cm1','c1','cp2','accepted')"
+        )
+        self.db.execute(
+            "INSERT INTO deliverables (id,campaign_id,creator_profile_id,title) "
+            "VALUES ('d2','c1','cp2','Valid deliverable')"
+        )
 
     def test_foreign_key_check_is_clean(self):
         self.assertEqual(self.db.execute("PRAGMA foreign_key_check").fetchall(), [])
