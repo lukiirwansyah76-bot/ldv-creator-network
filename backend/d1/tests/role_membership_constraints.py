@@ -121,6 +121,38 @@ class RoleMembershipConstraintsTest(unittest.TestCase):
         ).fetchone()[0]
         self.assertEqual(status, "published")
 
+    def test_published_project_content_change_requires_review(self):
+        self.insert_role("brand1", "u1", "brand", "org1")
+        self.add_project()
+        with self.assertRaisesRegex(sqlite3.IntegrityError, "published_project_content_change_requires_review"):
+            self.db.execute(
+                "UPDATE project_briefs SET title='Changed title' WHERE id='p1'"
+            )
+
+    def test_published_project_can_be_sent_back_to_review_before_edit(self):
+        self.insert_role("brand1", "u1", "brand", "org1")
+        self.add_project()
+        self.db.execute(
+            "UPDATE project_briefs SET status='review', reviewed_by=NULL, reviewed_at=NULL "
+            "WHERE id='p1'"
+        )
+        self.db.execute(
+            "UPDATE project_briefs SET title='Revised title' WHERE id='p1'"
+        )
+        row = self.db.execute(
+            "SELECT title,status FROM project_briefs WHERE id='p1'"
+        ).fetchone()
+        self.assertEqual(row, ("Revised title", "review"))
+
+    def test_project_owner_update_requires_active_brand_role(self):
+        self.insert_role("brand1", "u1", "brand", "org1")
+        self.insert_role("brand2", "u2", "brand", "org2")
+        self.add_project()
+        with self.assertRaisesRegex(sqlite3.IntegrityError, "project_creator_not_authorized"):
+            self.db.execute(
+                "UPDATE project_briefs SET organization_id='org2', created_by='u1' WHERE id='p1'"
+            )
+
     def test_project_creator_must_be_active_member_of_own_organization(self):
         self.insert_role("r1", "u1", "brand", "org1")
         self.add_project()
