@@ -153,6 +153,28 @@ class RoleMembershipConstraintsTest(unittest.TestCase):
                 "UPDATE project_briefs SET organization_id='org2', created_by='u1' WHERE id='p1'"
             )
 
+    def test_project_creator_cannot_self_review_even_with_reviewer_role(self):
+        self.insert_role("brand1", "u1", "brand", "org1")
+        self.insert_role("reviewer-u1", "u1", "reviewer")
+        with self.assertRaisesRegex(sqlite3.IntegrityError, "project_self_review_not_allowed"):
+            self.db.execute(
+                """INSERT INTO project_briefs
+                   (id,organization_id,created_by,title,summary,status,published_at,
+                    reviewed_by,reviewed_at)
+                   VALUES ('p-self','org1','u1','Project','Brief','published',
+                           strftime('%Y-%m-%dT%H:%M:%fZ','now'),'u1',
+                           strftime('%Y-%m-%dT%H:%M:%fZ','now'))"""
+            )
+
+    def test_project_creator_cannot_be_set_as_reviewer_on_update(self):
+        self.insert_role("brand1", "u1", "brand", "org1")
+        self.insert_role("reviewer-u1", "u1", "reviewer")
+        self.add_project()
+        with self.assertRaisesRegex(sqlite3.IntegrityError, "project_self_review_not_allowed"):
+            self.db.execute(
+                "UPDATE project_briefs SET reviewed_by='u1' WHERE id='p1'"
+            )
+
     def test_project_creator_must_be_active_member_of_own_organization(self):
         self.insert_role("r1", "u1", "brand", "org1")
         self.add_project()
