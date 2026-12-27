@@ -19,7 +19,7 @@ public class MainActivity extends Activity {
     private SwipeRefreshLayout refreshLayout;
     private TextView modeLabel;
     private boolean desktopMode;
-    private static final String HOME_URL = "https://lukiirwansyah76-bot.github.io/";
+    private static final String HOME_URL = "https://lukiirwansyah76-bot.github.io/ldv-creator-network/";
 
     private int dp(float value) {
         return (int)(value * getResources().getDisplayMetrics().density + 0.5f);
