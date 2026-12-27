@@ -47,8 +47,8 @@ public class MainActivity extends Activity {
         tabs.setOrientation(LinearLayout.HORIZONTAL);
         tabs.setPadding(12, 10, 12, 10);
         tabs.setBackgroundColor(ink);
-        creatorTab = makeTab("CREATOR NETWORK");
-        adsTab = makeTab("ADS STUDIO");
+        creatorTab = makeTab("CREATOR TOOLS");
+        adsTab = makeTab("ADS TOOLS");
         tabs.addView(creatorTab, new LinearLayout.LayoutParams(0, 48, 1));
         tabs.addView(adsTab, new LinearLayout.LayoutParams(0, 48, 1));
         root.addView(tabs);
