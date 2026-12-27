@@ -19,7 +19,7 @@ public class MainActivity extends Activity {
     private SwipeRefreshLayout refreshLayout;
     private TextView modeLabel;
     private boolean desktopMode;
-    private static final String HOME_URL = "https://lukiirwansyah76-bot.github.io/web3-vision/?app=android";
+    private static final String HOME_URL = "https://lukiirwansyah76-bot.github.io/";
 
     private int dp(float value) {
         return (int)(value * getResources().getDisplayMetrics().density + 0.5f);
@@ -58,25 +58,6 @@ public class MainActivity extends Activity {
         if (reload) webView.reload();
     }
 
-    private void applyAndroidLayout(WebView view) {
-        String css =
-            ".site-header{position:sticky!important;top:0!important;z-index:99970!important;background:rgba(12,28,33,.97)!important;backdrop-filter:blur(14px)!important}" +
-            "body{padding-bottom:calc(76px + env(safe-area-inset-bottom))!important}" +
-            "#web3-app-bottom-nav{position:fixed!important;left:0!important;right:0!important;bottom:0!important;z-index:2147482000!important;display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:3px!important;padding:7px 8px calc(7px + env(safe-area-inset-bottom))!important;background:rgba(12,27,32,.98)!important;border-top:1px solid #557078!important;box-shadow:0 -8px 24px #0005!important}" +
-            "#web3-app-bottom-nav a,#web3-app-bottom-nav button{min-width:0!important;min-height:48px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important;padding:4px 2px!important;border:0!important;border-radius:11px!important;background:transparent!important;color:#a9bec2!important;text-decoration:none!important;font:600 10px/1.15 system-ui,sans-serif!important}" +
-            "#web3-app-bottom-nav .nav-icon{font:22px/1 system-ui,sans-serif!important}" +
-            "#web3-app-bottom-nav a.active,#web3-app-bottom-nav button.active{background:#263f43!important;color:#f1d18d!important}" +
-            "@media(min-width:700px){#web3-app-bottom-nav{left:50%!important;right:auto!important;transform:translateX(-50%)!important;width:min(680px,100%)!important;border:1px solid #557078!important;border-bottom:0!important;border-radius:18px 18px 0 0!important}}";
-        String js = "(function(){var id='web3-android-layout',s=document.getElementById(id);if(!s){s=document.createElement('style');s.id=id;document.head.appendChild(s);}s.textContent=" +
-            org.json.JSONObject.quote(css) + ";" +
-            "var n=document.getElementById('web3-app-bottom-nav');if(!n){n=document.createElement('nav');n.id='web3-app-bottom-nav';n.setAttribute('aria-label','Navigasi aplikasi');" +
-            "n.innerHTML=`<a href='index.html#home' data-k='home'><span class='nav-icon'>⌂</span><span>Home</span></a><a href='index.html#explore' data-k='explore'><span class='nav-icon'>◇</span><span>Explore</span></a><a href='index.html#learn' data-k='learn'><span class='nav-icon'>▤</span><span>Learn</span></a><a href='web3-tools.html' data-k='tools'><span class='nav-icon'>⚒</span><span>Tools</span></a><button type='button' data-k='world'><span class='nav-icon'>◎</span><span>World</span></button>`;document.body.appendChild(n);}" +
-            "n.querySelectorAll('a').forEach(function(a){a.addEventListener('click',function(){n.querySelectorAll('a,button').forEach(function(x){x.classList.remove('active')});a.classList.add('active')})});" +
-            "var w=n.querySelector('[data-k=world]');if(w)w.addEventListener('click',function(){var g=document.getElementById('ldv-world-launcher');if(g)g.click();w.classList.add('active')});" +
-            "var k=location.pathname.indexOf('web3-tools.html')>-1?'tools':(location.hash==='#explore'?'explore':(location.hash==='#learn'?'learn':'home'));var a=n.querySelector('[data-k='+k+']');if(a)a.classList.add('active');})();";
-        view.evaluateJavascript(js, null);
-    }
-
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         getWindow().setStatusBarColor(Color.rgb(24,39,43));
@@ -94,9 +75,9 @@ public class MainActivity extends Activity {
         toolbar.setBackgroundColor(Color.rgb(18,34,39));
 
         TextView brand = new TextView(this);
-        brand.setText("WEB3 VISION");
+        brand.setText("LDV STUDIO");
         brand.setTextColor(Color.rgb(238,211,157));
-        brand.setTextSize(13);
+        brand.setTextSize(16);
         brand.setTypeface(null, android.graphics.Typeface.BOLD);
         toolbar.addView(brand, new LinearLayout.LayoutParams(0, dp(42), 1));
 
@@ -133,7 +114,6 @@ public class MainActivity extends Activity {
 
         webView.setWebViewClient(new WebViewClient() {
             @Override public void onPageFinished(WebView view, String url) {
-                applyAndroidLayout(view);
                 if (desktopMode) {
                     view.evaluateJavascript("(function(){var m=document.querySelector('meta[name=viewport]');if(!m){m=document.createElement('meta');m.name='viewport';document.head.appendChild(m);}m.content='width=1024, initial-scale=1, minimum-scale=0.5, maximum-scale=3, user-scalable=yes';})();", null);
                 }
