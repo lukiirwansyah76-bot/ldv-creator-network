@@ -7,10 +7,11 @@ android {
     compileSdk 35
 
     defaultConfig {
-        applicationId 'com.lukidigitalvision.studio'
+        // New application ID avoids signature/package conflicts with earlier CI debug builds.
+        applicationId 'com.lukidigitalvision.studio.mobile'
         minSdk 23
         targetSdk 35
-        versionCode 3
-        versionName '1.2.0'
+        versionCode 1
+        versionName '1.0.0'
     }
 }
