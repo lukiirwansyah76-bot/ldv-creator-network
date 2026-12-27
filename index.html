@@ -9,6 +9,18 @@
 :root{--bg:#10100f;--panel:#191917;--gold:#d7b66a;--cream:#f5f0e5;--muted:#b8b2a5;--line:#38352d}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--cream);font:16px/1.65 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}a{color:var(--gold)}.wrap{width:min(1120px,92%);margin:auto}.top{display:flex;align-items:center;justify-content:space-between;padding:22px 0;border-bottom:1px solid var(--line)}.brand{font-weight:800;letter-spacing:.12em;font-size:.9rem}.brand span{color:var(--gold)}nav{display:flex;gap:22px;align-items:center}nav a{text-decoration:none;color:var(--muted);font-size:.9rem}.lang{border:1px solid var(--line);background:transparent;color:var(--gold);padding:8px 12px;border-radius:99px;cursor:pointer}.hero{padding:100px 0 82px;max-width:850px}.eyebrow{color:var(--gold);letter-spacing:.2em;text-transform:uppercase;font-size:.75rem;font-weight:700}.hero h1{font-size:clamp(2.7rem,7vw,5.5rem);line-height:1.04;letter-spacing:-.055em;margin:18px 0}.hero p{color:var(--muted);font-size:1.15rem;max-width:690px}.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}.btn{display:inline-block;padding:12px 19px;border-radius:5px;text-decoration:none;font-weight:700}.primary{background:var(--gold);color:#17140d}.secondary{border:1px solid var(--line);color:var(--cream)}section{padding:66px 0;border-top:1px solid var(--line)}h2{font-size:clamp(1.8rem,4vw,3rem);line-height:1.15;margin:8px 0 16px;letter-spacing:-.035em}.lead{color:var(--muted);max-width:720px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:28px}.card{background:var(--panel);border:1px solid var(--line);padding:24px;border-radius:8px}.card h3{color:var(--gold);margin:0 0 10px}.card p{color:var(--muted);margin:0}.steps{counter-reset:step}.step{border-left:2px solid var(--gold);padding:4px 0 20px 20px;margin:18px 0}.step h3{margin:0 0 5px}.step p{margin:0;color:var(--muted)}.amazon{background:linear-gradient(120deg,#201d16,#151512);border:1px solid #645331;border-radius:10px;padding:30px;margin-top:25px}.note{font-size:.88rem;color:var(--muted)}.cta{display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap}.foot{padding:28px 0;color:var(--muted);font-size:.85rem;display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}.foot a{margin-right:14px}.tag{display:inline-block;border:1px solid #645331;color:var(--gold);border-radius:99px;padding:4px 10px;font-size:.75rem;letter-spacing:.08em;text-transform:uppercase}
 @media(max-width:760px){.top{align-items:flex-start;flex-direction:column}nav{gap:10px;flex-wrap:wrap}nav a{display:inline;font-size:.78rem}.grid{grid-template-columns:1fr}.hero{padding:72px 0 58px}section{padding:48px 0}}
+
+/* LDV Studio campaign brief tool */
+.tool-wrap{background:linear-gradient(145deg,#1b1a16,#121311);border:1px solid #645331;border-radius:14px;padding:clamp(18px,4vw,34px);margin-top:28px}
+.tool-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.tool-field{display:flex;flex-direction:column;gap:6px}.tool-field label{font-size:.88rem;color:var(--muted);font-weight:650}
+.tool-field input,.tool-field select,.tool-field textarea{width:100%;background:#10110f;color:var(--cream);border:1px solid var(--line);border-radius:7px;padding:12px;font:inherit;min-width:0}
+.tool-field textarea{min-height:88px;resize:vertical}.tool-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.tool-button{border:0;border-radius:7px;background:var(--gold);color:#17140d;font-weight:800;padding:12px 18px;cursor:pointer}.tool-button.alt{background:transparent;color:var(--cream);border:1px solid var(--line)}
+.tool-output{display:none;margin-top:22px;padding:18px;border:1px solid var(--line);border-radius:9px;background:#0d0e0c;white-space:pre-wrap;color:var(--cream);overflow-wrap:anywhere}
+.tool-hint{font-size:.85rem;color:var(--muted);margin-top:12px}
+@media(max-width:650px){.tool-grid{grid-template-columns:1fr}.tool-wrap{padding:17px}}
+
 </style>
 
 <script type="application/ld+json">
@@ -58,10 +70,63 @@
 <section id="brands"><div class="eyebrow" data-en="For brands & businesses" data-id="Untuk brand & perusahaan">For brands & businesses</div><h2 data-en="Creative campaigns, coordinated with purpose." data-id="Kampanye kreatif, dikoordinasikan dengan tujuan.">Creative campaigns, coordinated with purpose.</h2><p class="lead" data-en="Creator Network aims to help businesses plan creator-led campaigns, source suitable talent and coordinate content delivery. Every engagement will depend on a written brief, agreed budget and confirmed availability." data-id="Creator Network bertujuan membantu perusahaan merencanakan kampanye bersama kreator, menemukan talenta yang sesuai, dan mengoordinasikan penyerahan konten. Setiap kerja sama bergantung pada brief tertulis, anggaran yang disepakati, dan ketersediaan yang dikonfirmasi.">Creator Network aims to help businesses plan creator-led campaigns, source suitable talent and coordinate content delivery. Every engagement will depend on a written brief, agreed budget and confirmed availability.</p><div class="steps"><div class="step"><h3 data-en="Understand the brief" data-id="Memahami brief">Understand the brief</h3><p data-en="Define audience, objectives, deliverables, timeline and budget." data-id="Menentukan audiens, tujuan, hasil kerja, jadwal, dan anggaran.">Define audience, objectives, deliverables, timeline and budget.</p></div><div class="step"><h3 data-en="Match the right creators" data-id="Memilih kreator yang tepat">Match the right creators</h3><p data-en="Build a team based on content fit, capability and campaign requirements." data-id="Membentuk tim berdasarkan kecocokan konten, kemampuan, dan kebutuhan kampanye.">Build a team based on content fit, capability and campaign requirements.</p></div><div class="step"><h3 data-en="Coordinate delivery" data-id="Mengelola pelaksanaan">Coordinate delivery</h3><p data-en="Manage agreed milestones, feedback and final handover." data-id="Mengelola tahapan, umpan balik, dan penyerahan akhir sesuai kesepakatan.">Manage agreed milestones, feedback and final handover.</p></div></div></section>
 <section id="commerce"><div class="eyebrow" data-en="Global commerce bridge" data-id="Jembatan perdagangan global">Global commerce bridge</div><h2 data-en="A clear ambition: connect creators with global commerce." data-id="Ambisi yang jelas: hubungkan kreator dengan perdagangan global.">A clear ambition: connect creators with global commerce.</h2><div class="amazon"><h3 style="font-size:1.5rem;margin:0 0 10px;color:var(--gold)" data-en="Amazon and beyond" data-id="Amazon dan seterusnya">Amazon and beyond</h3><p data-en="We aim to explore legitimate creator and commerce opportunities connected to Amazon—including the Amazon Associates Program, Amazon Influencer Program and brand collaborations—alongside other global platforms. Each route has its own eligibility criteria, regional availability and approval process." data-id="Kami ingin menjajaki peluang kreator dan perdagangan yang sah terkait Amazon—termasuk Amazon Associates Program, Amazon Influencer Program, dan kolaborasi brand—serta platform global lainnya. Setiap jalur memiliki kriteria kelayakan, ketersediaan wilayah, dan proses persetujuan masing-masing.">We aim to explore legitimate creator and commerce opportunities connected to Amazon—including the Amazon Associates Program, Amazon Influencer Program and brand collaborations—alongside other global platforms. Each route has its own eligibility criteria, regional availability and approval process.</p><p class="note" data-en="Creator Network is an independent initiative. It is not affiliated with, endorsed by or officially partnered with Amazon. No Amazon partnership, account acceptance or program approval is claimed." data-id="Creator Network adalah inisiatif independen. Kami tidak berafiliasi, didukung, atau bermitra resmi dengan Amazon. Kami tidak mengklaim memiliki kemitraan Amazon, penerimaan akun, atau persetujuan program.">Creator Network is an independent initiative. It is not affiliated with, endorsed by or officially partnered with Amazon. No Amazon partnership, account acceptance or program approval is claimed.</p></div></section>
 <section><div class="cta"><div><div class="eyebrow" data-en="Independent creator platform" data-id="Platform kreator independen">Independent creator platform</div><h2 data-en="A global network, built on trust." data-id="Jaringan global, dibangun dengan kepercayaan.">A global network, built on trust.</h2><p class="lead" data-en="We are laying the foundation first. Public applications and campaign intake will open only when the operating systems are ready." data-id="Kami membangun fondasinya terlebih dahulu. Pendaftaran publik dan penerimaan kampanye baru akan dibuka ketika sistem operasional siap.">We are laying the foundation first. Public applications and campaign intake will open only when the operating systems are ready.</p></div><span class="tag">CREATE • CONNECT • GROW</span></div></section>
+
+<section id="brief-tool">
+  <div class="eyebrow" data-en="FREE WORK TOOL · CAMPAIGN PLANNER" data-id="ALAT KERJA GRATIS · PERENCANA KAMPANYE">ALAT KERJA GRATIS · PERENCANA KAMPANYE</div>
+  <h2 data-en="Build a campaign brief in minutes." data-id="Susun brief kampanye dalam beberapa menit.">Susun brief kampanye dalam beberapa menit.</h2>
+  <p class="lead" data-en="Turn your business goals into a clear working brief for creators and advertising teams. No account required." data-id="Ubah tujuan bisnis menjadi brief kerja yang jelas untuk kreator dan tim iklan. Tanpa perlu membuat akun.">Ubah tujuan bisnis menjadi brief kerja yang jelas untuk kreator dan tim iklan. Tanpa perlu membuat akun.</p>
+  <div class="tool-wrap">
+    <div class="tool-grid">
+      <div class="tool-field"><label for="ldv-brand">Nama brand / bisnis *</label><input id="ldv-brand" placeholder="Contoh: Kopi Pagi" required></div>
+      <div class="tool-field"><label for="ldv-product">Produk / layanan *</label><input id="ldv-product" placeholder="Contoh: kopi susu botol" required></div>
+      <div class="tool-field"><label for="ldv-goal">Tujuan kampanye</label><select id="ldv-goal"><option>Brand awareness</option><option>Mendapatkan penjualan</option><option>Mendapatkan leads / pertanyaan</option><option>Peluncuran produk</option><option>Meningkatkan kunjungan</option></select></div>
+      <div class="tool-field"><label for="ldv-audience">Target audiens</label><input id="ldv-audience" placeholder="Contoh: pekerja usia 20–35 tahun"></div>
+      <div class="tool-field"><label for="ldv-region">Wilayah target</label><input id="ldv-region" placeholder="Contoh: Indonesia, Jakarta"></div>
+      <div class="tool-field"><label for="ldv-channel">Kanal utama</label><select id="ldv-channel"><option>Instagram</option><option>TikTok</option><option>YouTube</option><option>Facebook</option><option>Google</option><option>Multi-platform</option></select></div>
+      <div class="tool-field"><label for="ldv-format">Format konten</label><select id="ldv-format"><option>Video pendek / Reels</option><option>UGC / review produk</option><option>Foto / carousel</option><option>Story</option><option>Video panjang</option><option>Campuran</option></select></div>
+      <div class="tool-field"><label for="ldv-budget">Perkiraan anggaran</label><input id="ldv-budget" placeholder="Contoh: Rp1.000.000 – Rp3.000.000"></div>
+      <div class="tool-field"><label for="ldv-date">Target waktu</label><input id="ldv-date" placeholder="Contoh: Februari 2027"></div>
+      <div class="tool-field"><label for="ldv-message">Pesan utama / catatan</label><textarea id="ldv-message" placeholder="Apa yang perlu diketahui audiens? Ada ketentuan khusus?"></textarea></div>
+    </div>
+    <div class="tool-actions"><button class="tool-button" id="ldv-generate" type="button">Buat brief kampanye</button><button class="tool-button alt" id="ldv-reset" type="button">Kosongkan</button></div>
+    <p class="tool-hint">Alat ini berjalan langsung di perangkat. Brief tidak dikirim atau disimpan ke server LDV. Salin hasilnya untuk digunakan sendiri.</p>
+    <div class="tool-output" id="ldv-output" aria-live="polite"></div>
+    <div class="tool-actions" id="ldv-copy-row" style="display:none"><button class="tool-button" id="ldv-copy" type="button">Salin brief</button></div>
+  </div>
+</section>
+
 </main>
 <footer class="foot"><div>© <span id="year"></span> Creator Network</div><div><a href="privacy.html" data-en="Privacy" data-id="Privasi">Privacy</a><a href="terms.html" data-en="Terms" data-id="Ketentuan">Terms</a><a href="creator-starter-guide.html">Creator Starter Guide</a><a href="brand-campaign-playbook.html">Brand Campaign Playbook</a><a href="https://github.com/lukiirwansyah76-bot/ldv-creator-network">GitHub</a></div></footer>
 </div>
 <script>
 const button=document.getElementById('lang');let language='en';button.addEventListener('click',()=>{language=language==='en'?'id':'en';document.documentElement.lang=language;document.querySelectorAll('[data-en][data-id]').forEach(el=>{el.innerHTML=el.dataset[language]});button.textContent=language==='en'?'ID / EN':'EN / ID'});document.getElementById('year').textContent=new Date().getFullYear();
+
+const ldvFields=['ldv-brand','ldv-product','ldv-goal','ldv-audience','ldv-region','ldv-channel','ldv-format','ldv-budget','ldv-date','ldv-message'];
+const ldvGet=id=>document.getElementById(id).value.trim();
+document.getElementById('ldv-generate').addEventListener('click',()=>{
+ const brand=ldvGet('ldv-brand'), product=ldvGet('ldv-product');
+ if(!brand||!product){alert('Isi nama brand dan produk/layanan terlebih dahulu.');return;}
+ const rows=[
+ 'LDV STUDIO — CAMPAIGN BRIEF','',
+ 'Brand / bisnis: '+brand,'Produk / layanan: '+product,
+ 'Tujuan: '+ldvGet('ldv-goal'),'Target audiens: '+(ldvGet('ldv-audience')||'Belum ditentukan'),
+ 'Wilayah: '+(ldvGet('ldv-region')||'Belum ditentukan'),'Kanal: '+ldvGet('ldv-channel'),
+ 'Format konten: '+ldvGet('ldv-format'),'Anggaran: '+(ldvGet('ldv-budget')||'Belum ditentukan'),
+ 'Target waktu: '+(ldvGet('ldv-date')||'Belum ditentukan'),
+ 'Pesan / catatan: '+(ldvGet('ldv-message')||'Belum ada'),
+ '', 'Catatan: brief awal dari pengguna. Ruang lingkup, biaya, ketersediaan kreator, dan jadwal harus dikonfirmasi sebelum pekerjaan dimulai.'
+ ];
+ const output=document.getElementById('ldv-output');output.textContent=rows.join('\n');output.style.display='block';document.getElementById('ldv-copy-row').style.display='flex';
+});
+document.getElementById('ldv-copy').addEventListener('click',async()=>{
+ const value=document.getElementById('ldv-output').textContent;
+ try{await navigator.clipboard.writeText(value);document.getElementById('ldv-copy').textContent='Tersalin ✓';}
+ catch(e){const t=document.createElement('textarea');t.value=value;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove();document.getElementById('ldv-copy').textContent='Tersalin ✓';}
+});
+document.getElementById('ldv-reset').addEventListener('click',()=>{
+ ldvFields.forEach(id=>{const e=document.getElementById(id);if(e.tagName==='SELECT')e.selectedIndex=0;else e.value='';});
+ document.getElementById('ldv-output').style.display='none';document.getElementById('ldv-copy-row').style.display='none';document.getElementById('ldv-copy').textContent='Salin brief';
+});
+
 </script>
 </body></html>
