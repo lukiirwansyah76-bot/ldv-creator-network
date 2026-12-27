@@ -1,8 +1,8 @@
-# LDV Creator Network
+# Creator Network
 
 **Create boldly. Connect globally. Grow together.**
 
-LDV Creator Network is a planned global creator marketplace and managed creator agency under **LUKI DIGITAL VISION (LDV)**.
+Creator Network is a planned global creator marketplace and managed creator agency as an independent platform.
 
 ## Business direction
 
@@ -14,7 +14,7 @@ The network is intended to welcome creators at different experience levels and a
 
 ## Amazon and partner integrity
 
-Amazon is a strategic target for future opportunity exploration, not a current partner. LDV Creator Network is independent and is not affiliated with, endorsed by or officially partnered with Amazon. No Associates, Influencer or brand-program acceptance is claimed. Any future participation must follow the relevant program's rules, eligibility requirements and disclosure obligations.
+Amazon is a strategic target for future opportunity exploration, not a current partner. Creator Network is independent and is not affiliated with, endorsed by or officially partnered with Amazon. No Associates, Influencer or brand-program acceptance is claimed. Any future participation must follow the relevant program's rules, eligibility requirements and disclosure obligations.
 
 ## Current launch status
 
@@ -74,4 +74,4 @@ No build tool is required; the site is plain HTML, CSS and JavaScript.
 
 ## Ownership
 
-A business unit of **LUKI DIGITAL VISION**.
+An independent creator platform.
