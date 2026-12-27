@@ -1,4 +1,4 @@
-name: Build WEB3 VISION LDV APK
+name: Build LDV STUDIO LDV APK
 
 on:
   workflow_dispatch:
@@ -23,7 +23,7 @@ jobs:
           java-version: "17"
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
-      - name: Build WEB3 VISION APK
+      - name: Build LDV STUDIO APK
         working-directory: android-app
         run: gradle --no-daemon assembleDebug
       - name: Verify APK
@@ -33,11 +33,11 @@ jobs:
           unzip -t "$APK"
           AAPT=$(find "$ANDROID_HOME/build-tools" -name aapt -type f | sort -V | tail -n 1)
           "$AAPT" dump badging "$APK" | tee /tmp/apk-badging.txt
-          grep -q "application-label:'WEB3 VISION'" /tmp/apk-badging.txt
+          grep -q "application-label:'LDV STUDIO'" /tmp/apk-badging.txt
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: WEB3-VISION-LDV-APK
+          name: LDV-Studio-debug-APK
           path: android-app/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
