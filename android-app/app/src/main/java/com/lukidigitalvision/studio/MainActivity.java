@@ -31,7 +31,7 @@ public class MainActivity extends Activity {
         Button b = new Button(this);
         b.setText(label);
         b.setAllCaps(false);
-        b.setTextSize(12);
+        b.setTextSize(10);
         b.setTextColor(Color.WHITE);
         b.setMinWidth(0);
         b.setMinimumWidth(0);
