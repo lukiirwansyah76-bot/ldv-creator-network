@@ -3,7 +3,6 @@ package com.lukidigitalvision.studio;
 import android.app.Activity;
 import android.graphics.Color;
 import android.os.Bundle;
-import android.view.Gravity;
 import android.view.View;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
@@ -11,7 +10,6 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Button;
 import android.widget.LinearLayout;
-import android.widget.TextView;
 import android.widget.FrameLayout;
 
 public class MainActivity extends Activity {
@@ -32,16 +30,6 @@ public class MainActivity extends Activity {
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setBackgroundColor(Color.rgb(13, 14, 16));
-
-        TextView brand = new TextView(this);
-        brand.setText("LUKI DIGITAL VISION  /  STUDIO");
-        brand.setTextColor(gold);
-        brand.setTextSize(14);
-        brand.setLetterSpacing(.12f);
-        brand.setGravity(Gravity.CENTER_VERTICAL);
-        brand.setPadding(20, 18, 20, 18);
-        brand.setBackgroundColor(ink);
-        root.addView(brand, new LinearLayout.LayoutParams(-1, 58));
 
         LinearLayout tabs = new LinearLayout(this);
         tabs.setOrientation(LinearLayout.HORIZONTAL);
