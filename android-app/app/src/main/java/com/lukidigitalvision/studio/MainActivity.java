@@ -18,8 +18,10 @@ public class MainActivity extends Activity {
     private WebView webView;
     private SwipeRefreshLayout refreshLayout;
     private TextView modeLabel;
+    private Button creatorTab, adsTab;
     private boolean desktopMode;
-    private static final String HOME_URL = "https://lukiirwansyah76-bot.github.io/ldv-creator-network/";
+    private static final String CREATOR_URL = "https://lukiirwansyah76-bot.github.io/ldv-creator-network/";
+    private static final String ADS_URL = "https://lukiirwansyah76-bot.github.io/ldv-ads/";
 
     private int dp(float value) {
         return (int)(value * getResources().getDisplayMetrics().density + 0.5f);
@@ -35,13 +37,21 @@ public class MainActivity extends Activity {
         b.setMinimumWidth(0);
         b.setMinHeight(dp(38));
         b.setMinimumHeight(dp(38));
-        b.setPadding(dp(9), 0, dp(9), 0);
+        b.setPadding(dp(8), 0, dp(8), 0);
         b.setBackgroundTintList(android.content.res.ColorStateList.valueOf(Color.rgb(47, 72, 77)));
         return b;
     }
 
     private void updateModeLabel() {
         if (modeLabel != null) modeLabel.setText(desktopMode ? "DESKTOP" : "MOBILE");
+    }
+
+    private void updateTabs(String url) {
+        boolean ads = url != null && url.startsWith(ADS_URL);
+        if (creatorTab != null) creatorTab.setBackgroundTintList(android.content.res.ColorStateList.valueOf(
+            ads ? Color.rgb(47,72,77) : Color.rgb(145,105,43)));
+        if (adsTab != null) adsTab.setBackgroundTintList(android.content.res.ColorStateList.valueOf(
+            ads ? Color.rgb(145,105,43) : Color.rgb(47,72,77)));
     }
 
     private void applyViewMode(boolean reload) {
@@ -56,6 +66,13 @@ public class MainActivity extends Activity {
             webView.evaluateJavascript(js, null);
         }
         if (reload) webView.reload();
+    }
+
+    private void openSection(String url) {
+        if (webView != null) {
+            updateTabs(url);
+            webView.loadUrl(url);
+        }
     }
 
     @Override public void onCreate(Bundle state) {
@@ -91,6 +108,17 @@ public class MainActivity extends Activity {
         toolbar.addView(desktop);
         root.addView(toolbar, new LinearLayout.LayoutParams(-1, dp(52)));
 
+        LinearLayout navigation = new LinearLayout(this);
+        navigation.setOrientation(LinearLayout.HORIZONTAL);
+        navigation.setGravity(Gravity.CENTER);
+        navigation.setPadding(dp(8), dp(4), dp(8), dp(4));
+        navigation.setBackgroundColor(Color.rgb(18,34,39));
+        creatorTab = makeButton("Creator Network");
+        adsTab = makeButton("Ads Studio");
+        navigation.addView(creatorTab, new LinearLayout.LayoutParams(0, dp(40), 1));
+        navigation.addView(adsTab, new LinearLayout.LayoutParams(0, dp(40), 1));
+        root.addView(navigation, new LinearLayout.LayoutParams(-1, dp(48)));
+
         refreshLayout = new SwipeRefreshLayout(this);
         refreshLayout.setColorSchemeColors(Color.rgb(0,190,170), Color.rgb(80,190,255));
         webView = new WebView(this);
@@ -113,6 +141,9 @@ public class MainActivity extends Activity {
         settings.setCacheMode(WebSettings.LOAD_DEFAULT);
 
         webView.setWebViewClient(new WebViewClient() {
+            @Override public void onPageStarted(WebView view, String url, android.graphics.Bitmap favicon) {
+                updateTabs(url);
+            }
             @Override public void onPageFinished(WebView view, String url) {
                 if (desktopMode) {
                     view.evaluateJavascript("(function(){var m=document.querySelector('meta[name=viewport]');if(!m){m=document.createElement('meta');m.name='viewport';document.head.appendChild(m);}m.content='width=1024, initial-scale=1, minimum-scale=0.5, maximum-scale=3, user-scalable=yes';})();", null);
@@ -130,6 +161,8 @@ public class MainActivity extends Activity {
         root.addView(refreshLayout, new LinearLayout.LayoutParams(-1,0,1));
         setContentView(root);
 
+        creatorTab.setOnClickListener(v -> openSection(CREATOR_URL));
+        adsTab.setOnClickListener(v -> openSection(ADS_URL));
         mobile.setOnClickListener(v -> {
             if (desktopMode) {
                 desktopMode = false;
@@ -146,7 +179,7 @@ public class MainActivity extends Activity {
         });
 
         updateModeLabel();
-        if (state == null) webView.loadUrl(HOME_URL);
+        if (state == null) openSection(CREATOR_URL);
         else webView.restoreState(state);
     }
 
