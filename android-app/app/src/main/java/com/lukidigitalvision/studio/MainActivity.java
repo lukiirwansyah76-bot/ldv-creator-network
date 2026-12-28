@@ -19,6 +19,7 @@ import android.widget.FrameLayout;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.widget.Toast;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
@@ -35,6 +36,7 @@ public class MainActivity extends Activity {
     private static final String ADS_URL = "https://lukiirwansyah76-bot.github.io/ldv-ads/";
     private static final String LDV_URL = "https://lukiirwansyah76-bot.github.io/";
     private static final String WEB3_URL = "https://lukiirwansyah76-bot.github.io/web3-vision/";
+    private static final String GLOBAL_PICKS_URL = "https://lukiirwansyah76-bot.github.io/global-tech-picks.html";
 
     private int dp(float value) {
         return (int)(value * getResources().getDisplayMetrics().density + 0.5f);
@@ -281,15 +283,21 @@ public class MainActivity extends Activity {
         worldButton.setOnClickListener(v -> {
             final String[] destinations = {
                 "LDV HOME  ·  Pusat ekosistem",
+                "GLOBAL PICKS  ·  Product Guides",
                 "WEB3 VISION  ·  Blockchain & Web3",
                 "CREATOR NETWORK",
-                "ADS STUDIO"
+                "ADS STUDIO",
+                "LDV PARALLEL WORLD  ·  COMING SOON"
             };
             new AlertDialog.Builder(this)
                 .setTitle("LDV WORLD")
                 .setMessage("ONE DIGITAL ECOSYSTEM. MANY WAYS TO GROW.")
                 .setItems(destinations, (dialog, which) -> {
-                    String[] urls = {LDV_URL, WEB3_URL, CREATOR_URL, ADS_URL};
+                    if (which == 5) {
+                        Toast.makeText(this, "LDV PARALLEL WORLD segera hadir.", Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+                    String[] urls = {LDV_URL, GLOBAL_PICKS_URL, WEB3_URL, CREATOR_URL, ADS_URL};
                     openSection(urls[which]);
                 })
                 .setNegativeButton("Tutup", null)
