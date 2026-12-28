@@ -297,6 +297,8 @@ public class MainActivity extends Activity {
                         return;
                     }
                     String[] urls = {LDV_URL, GLOBAL_PICKS_URL, WEB3_URL, CREATOR_URL, ADS_URL};
+                    // Destination LDV apps provide their own globe; hide Studio's launcher to avoid duplicates.
+                    worldButton.setVisibility(View.GONE);
                     openSection(urls[which]);
                 })
                 .setNegativeButton("Tutup", null)
