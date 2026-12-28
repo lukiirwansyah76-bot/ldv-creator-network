@@ -1,10 +1,14 @@
 package com.lukidigitalvision.studio;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.os.Bundle;
 import android.graphics.Color;
 import android.view.Gravity;
+import android.graphics.drawable.GradientDrawable;
+import android.animation.ObjectAnimator;
 import android.view.ViewGroup;
+import android.widget.FrameLayout;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -22,6 +26,8 @@ public class MainActivity extends Activity {
     private boolean desktopMode;
     private static final String CREATOR_URL = "https://lukiirwansyah76-bot.github.io/ldv-creator-network/";
     private static final String ADS_URL = "https://lukiirwansyah76-bot.github.io/ldv-ads/";
+    private static final String LDV_URL = "https://lukiirwansyah76-bot.github.io/";
+    private static final String WEB3_URL = "https://lukiirwansyah76-bot.github.io/web3-vision/";
 
     private int dp(float value) {
         return (int)(value * getResources().getDisplayMetrics().density + 0.5f);
@@ -81,6 +87,7 @@ public class MainActivity extends Activity {
         getWindow().setNavigationBarColor(Color.rgb(24,39,43));
         desktopMode = getPreferences(MODE_PRIVATE).getBoolean("desktop_mode", false);
 
+        FrameLayout screen = new FrameLayout(this);
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setBackgroundColor(Color.rgb(24,39,43));
@@ -159,7 +166,46 @@ public class MainActivity extends Activity {
         refreshLayout.setOnRefreshListener(() -> webView.reload());
         refreshLayout.setOnChildScrollUpCallback((parent, child) -> webView.getScrollY() > 0);
         root.addView(refreshLayout, new LinearLayout.LayoutParams(-1,0,1));
-        setContentView(root);
+        screen.addView(root, new FrameLayout.LayoutParams(-1, -1));
+
+        // LDV WORLD ecosystem launcher, available above every app tab.
+        TextView worldButton = new TextView(this);
+        worldButton.setText("🌐");
+        worldButton.setTextSize(27);
+        worldButton.setGravity(Gravity.CENTER);
+        worldButton.setTextColor(Color.rgb(238,211,157));
+        GradientDrawable worldBg = new GradientDrawable();
+        worldBg.setShape(GradientDrawable.OVAL);
+        worldBg.setColor(Color.rgb(18,34,39));
+        worldBg.setStroke(dp(2), Color.rgb(205,166,83));
+        worldButton.setBackground(worldBg);
+        worldButton.setElevation(dp(9));
+        worldButton.setContentDescription("LDV World ecosystem navigation");
+        FrameLayout.LayoutParams worldParams = new FrameLayout.LayoutParams(dp(58), dp(58), Gravity.BOTTOM | Gravity.END);
+        worldParams.setMargins(0, 0, dp(18), dp(22));
+        screen.addView(worldButton, worldParams);
+        ObjectAnimator worldSpin = ObjectAnimator.ofFloat(worldButton, "rotation", 0f, 360f);
+        worldSpin.setDuration(12000);
+        worldSpin.setRepeatCount(ObjectAnimator.INFINITE);
+        worldSpin.start();
+        worldButton.setOnClickListener(v -> {
+            final String[] destinations = {
+                "LDV HOME  ·  Pusat ekosistem",
+                "WEB3 VISION  ·  Blockchain & Web3",
+                "CREATOR NETWORK",
+                "ADS STUDIO"
+            };
+            new AlertDialog.Builder(this)
+                .setTitle("🌐  LDV WORLD")
+                .setMessage("ONE DIGITAL ECOSYSTEM. MANY WAYS TO GROW.")
+                .setItems(destinations, (dialog, which) -> {
+                    String[] urls = {LDV_URL, WEB3_URL, CREATOR_URL, ADS_URL};
+                    openSection(urls[which]);
+                })
+                .setNegativeButton("Tutup", null)
+                .show();
+        });
+        setContentView(screen);
 
         creatorTab.setOnClickListener(v -> openSection(CREATOR_URL));
         adsTab.setOnClickListener(v -> openSection(ADS_URL));
