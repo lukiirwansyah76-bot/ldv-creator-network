@@ -290,8 +290,7 @@ public class MainActivity extends Activity {
                 "LDV PARALLEL WORLD  ·  COMING SOON"
             };
             new AlertDialog.Builder(this)
-                .setTitle("LDV WORLD")
-                .setMessage("ONE DIGITAL ECOSYSTEM. MANY WAYS TO GROW.")
+                .setTitle("LDV WORLD · ONE DIGITAL ECOSYSTEM. MANY WAYS TO GROW.")
                 .setItems(destinations, (dialog, which) -> {
                     if (which == 5) {
                         Toast.makeText(this, "LDV PARALLEL WORLD segera hadir.", Toast.LENGTH_SHORT).show();
