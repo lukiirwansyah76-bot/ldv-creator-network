@@ -10,6 +10,7 @@ import android.graphics.Path;
 import android.graphics.RectF;
 import android.graphics.RadialGradient;
 import android.graphics.Shader;
+import android.graphics.drawable.ColorDrawable;
 import android.animation.ValueAnimator;
 import android.view.View;
 import android.view.animation.LinearInterpolator;
@@ -305,7 +306,7 @@ public class MainActivity extends Activity {
                     item.setTextColor(Color.rgb(238,211,157));
                     item.setPadding(dp(5), dp(12), dp(5), dp(12));
                     item.setMinHeight(dp(76));
-                    item.setBackgroundTintList(android.content.res.ColorStateList.valueOf(Color.rgb(47,72,77)));
+                    item.setBackgroundColor(Color.rgb(24,39,43));
                     return item;
                 }
             });
@@ -326,6 +327,9 @@ public class MainActivity extends Activity {
                 openSection(urls[which]);
             });
             menuDialog.show();
+            if (menuDialog.getWindow() != null) {
+                menuDialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.rgb(24,39,43)));
+            }
         });
         setContentView(screen);
 
