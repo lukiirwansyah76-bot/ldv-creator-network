@@ -20,6 +20,8 @@ import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
+import android.widget.GridView;
+import android.widget.ArrayAdapter;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
@@ -282,25 +284,48 @@ public class MainActivity extends Activity {
         screen.addView(worldButton, worldParams);
         worldButton.setOnClickListener(v -> {
             final String[] destinations = {
-                "LDV HOME  ·  Pusat ekosistem",
-                "GLOBAL PICKS  ·  Product Guides",
-                "WEB3 VISION  ·  Blockchain & Web3",
+                "LDV HOME",
+                "GLOBAL PICKS",
+                "WEB3 VISION",
                 "CREATOR NETWORK",
                 "ADS STUDIO",
-                "LDV PARALLEL WORLD  ·  COMING SOON"
+                "PARALLEL WORLD\\nCOMING SOON"
             };
-            new AlertDialog.Builder(this)
-                .setTitle("LDV WORLD · ONE DIGITAL ECOSYSTEM. MANY WAYS TO GROW.")
-                .setItems(destinations, (dialog, which) -> {
-                    if (which == 5) {
-                        Toast.makeText(this, "LDV PARALLEL WORLD segera hadir.", Toast.LENGTH_SHORT).show();
-                        return;
-                    }
-                    String[] urls = {LDV_URL, GLOBAL_PICKS_URL, WEB3_URL, CREATOR_URL, ADS_URL};
-                    openSection(urls[which]);
-                })
+            GridView menuGrid = new GridView(this);
+            menuGrid.setNumColumns(3);
+            menuGrid.setHorizontalSpacing(dp(8));
+            menuGrid.setVerticalSpacing(dp(8));
+            menuGrid.setStretchMode(GridView.STRETCH_COLUMN_WIDTH);
+            menuGrid.setPadding(dp(12), dp(8), dp(12), dp(8));
+            menuGrid.setAdapter(new ArrayAdapter<String>(this, android.R.layout.simple_list_item_1, destinations) {
+                @Override public View getView(int position, View convertView, ViewGroup parent) {
+                    TextView item = (TextView) super.getView(position, convertView, parent);
+                    item.setGravity(Gravity.CENTER);
+                    item.setTextSize(12);
+                    item.setTextColor(Color.rgb(238,211,157));
+                    item.setPadding(dp(5), dp(12), dp(5), dp(12));
+                    item.setMinHeight(dp(76));
+                    item.setBackgroundTintList(android.content.res.ColorStateList.valueOf(Color.rgb(47,72,77)));
+                    return item;
+                }
+            });
+            AlertDialog menuDialog = new AlertDialog.Builder(this)
+                .setTitle("LDV WORLD")
+                .setView(menuGrid)
                 .setNegativeButton("Tutup", null)
-                .show();
+                .create();
+            menuGrid.setOnItemClickListener((parent, itemView, which, id) -> {
+                menuDialog.dismiss();
+                if (which == 5) {
+                    Toast.makeText(this, "LDV PARALLEL WORLD segera hadir.", Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                String[] urls = {LDV_URL, GLOBAL_PICKS_URL, WEB3_URL, CREATOR_URL, ADS_URL};
+                // Destination LDV apps provide their own globe; hide Studio's launcher to avoid duplicates.
+                worldButton.setVisibility(View.GONE);
+                openSection(urls[which]);
+            });
+            menuDialog.show();
         });
         setContentView(screen);
 
