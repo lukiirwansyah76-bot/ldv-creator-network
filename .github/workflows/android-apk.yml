@@ -1,5 +1,7 @@
 name: Build LDV STUDIO LDV APK
 
+# Rebuild trigger after the LDV WORLD dialog fix.
+
 on:
   workflow_dispatch:
   push:
